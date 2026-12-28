@@ -15,6 +15,8 @@ window.onload=function() {
   var undoReadyAt = 0;
   var storedRoast = null;       // the stored roast as this tab last wrote or read it
   var roastNotStored = false;   // storage is full or blocked, so a reload would lose it
+  var wakeLock = null;
+  var wakeLockPending = false;
   var clockAdded = 0;
   var lastDate = Date.now();
   var lastUptime = performance.now();
@@ -351,8 +353,42 @@ window.onload=function() {
     }
     $(".panel-body").toggleClass("is-running", isRunning());
     renderControls();
+    keepScreenAwake();
     renderTimes();
     setText("#date-timestamp", "Date: " + (dropTime ? new moment(dropTime).format('MMM Do YYYY, h:mm:ss a') : EMPTY));
+  }
+
+  /* The screen stays on while a roast is running. Browsers offer this only over HTTPS,
+     and drop it whenever the page is hidden. */
+  function keepScreenAwake() {
+    if (!navigator.wakeLock) {
+      return;
+    }
+
+    if (!isRunning()) {
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+      return;
+    }
+
+    if (wakeLock || wakeLockPending || document.hidden) {
+      return;
+    }
+    wakeLockPending = true;
+    navigator.wakeLock.request("screen").then(function(lock) {
+      wakeLockPending = false;
+      wakeLock = lock;
+      lock.addEventListener("release", function() {
+        if (wakeLock === lock) {
+          wakeLock = null;
+        }
+      });
+      keepScreenAwake(); // the roast may have ended in the meantime
+    }, function() {
+      wakeLockPending = false; // refused, for example on low battery
+    });
   }
 
   function renderControls() {
@@ -880,6 +916,7 @@ window.onload=function() {
     if (!document.hidden) {
       followOtherTab(false);
       renderExport();
+      keepScreenAwake();
     }
   });
 

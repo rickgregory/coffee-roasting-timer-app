@@ -14,6 +14,7 @@ The band above the buttons shows the roast to scale: blue for drying, orange for
 The bean on the band turns yellow at Yellow, and brown and split at First Crack. The band is hidden on a phone held sideways, to leave room for the buttons.
 On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 If the page is reloaded or closed during a roast, the roast resumes when you open it again in the same browser within 2 hours of starting. A finished roast also comes back, until you press Reset, so you can still add its weights.
+The screen stays on while a roast is running, if the page is served over HTTPS and the browser supports it. The device may refuse on low battery.
 Tabs open on the timer in the same browser share one roast: a press in one shows in the others.
 If the device's clock is set back during a roast, the timer carries on from where it was.
 If a file fails to load, the page says so. Reload it before you start.
