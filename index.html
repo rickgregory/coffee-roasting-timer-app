@@ -15,96 +15,68 @@
 
 <body>
   <div class="container">
-    <div>
-      <h3>
-        <a href="./"><span class="label label-primary">Coffee Roasting Timer v3.1</span></a>
-      </h3>
-    </div>
-  
-    <div class="jumbotron">
+    <h3 class="app-title">
+      <a href="./"><span class="label label-primary">Coffee Roasting Timer v3.1</span></a>
+    </h3>
+
+    <div class="jumbotron roast">
       <h1 id="timer">00:00</h1>
-      <p>
-        <a class="btn btn-md btn-primary" id="start-button">Start</a>
-        <a class="btn btn-md btn-warning" id="yellow-button">Yellow / Maillard</a>
-        <a class="btn btn-md btn-success" id="first-crack-button">First Crack</a>
-        <a class="btn btn-md btn-danger" id="drop-button">Drop</a>
-        <a class="btn btn-md btn-primary" id="calc-button">Weight Loss</a>
-        <a class="btn btn-md btn-export" id="export-button">Export CSV</a>
-      </p>
-      <p id="save-status" class="text-success"></p>
+      <div class="roast-controls">
+        <button type="button" class="btn btn-primary" id="start-button">Start</button>
+        <button type="button" class="btn btn-warning" id="yellow-button">Yellow / Maillard</button>
+        <button type="button" class="btn btn-success" id="first-crack-button">First Crack</button>
+        <button type="button" class="btn btn-danger" id="drop-button">Drop</button>
+      </div>
+      <div class="roast-export">
+        <button type="button" class="btn btn-export" id="export-button">Export CSV</button>
+        <p id="save-status" class="text-success" role="status"></p>
+      </div>
     </div>
-  
+
     <div class="panel panel-primary">
       <div class="panel-body">
-        <h4>
-          <span class="label label-info" id="drying">Drying Total Time: </span>
-        </h4>
-        <h4>
-          <span class="label label-info" id="drying-percent">Drying %: </span>
-        </h4>
-        <h4 class="stats">
-          <span class="label label-warning" id="yellow-time">Yellowing Starts: </span>
-        </h4>
-        <h4>
-          <span class="label label-info" id="maillard">Maillard Total Time: </span>
-        </h4>
-        <h4>
-          <span class="label label-primary" id="maillard-percent">Maillard %: </span>
-        </h4>
-        <h4 class="stats">
-          <span class="label label-primary" id="first-crack">First Crack Starts: </span>
-        </h4>
-        <h4>
-          <span class="label label-info" id="development">Development (Time): </span>
-        </h4>
-        <h4>
-          <span class="label label-primary" id="development-time">Development %: </span>
-        </h4>
-      </div>
-      <div class="container" id="development-times">
-        <div class="row">
-          <div class="col-xs-4">
-            <label id="lowest">15.0%: </label>
+        <div class="phases">
+          <div class="phase">
+            <span class="label label-info" id="drying">Drying Total Time: </span>
+            <span class="label label-info" id="drying-percent">Drying %: </span>
           </div>
-          <div class="col-xs-4">
-            <label id="lower">17.5%: </label>
+          <div class="phase">
+            <span class="label label-warning" id="yellow-time">Yellowing Starts: </span>
+            <span class="label label-info" id="maillard">Maillard Total Time: </span>
+            <span class="label label-primary" id="maillard-percent">Maillard %: </span>
           </div>
-          <div class="col-xs-4">
-            <label id="low">20.0%: </label>
+          <div class="phase">
+            <span class="label label-primary" id="first-crack">First Crack Starts: </span>
+            <span class="label label-info" id="development">Development (Time): </span>
+            <span class="label label-primary" id="development-time">Development %: </span>
+            <div class="development-targets">
+              <span id="lowest">15.0%: </span>
+              <span id="lower">17.5%: </span>
+              <span id="low">20.0%: </span>
+              <span id="mid">22.5%: </span>
+              <span id="high">25.0%: </span>
+            </div>
           </div>
         </div>
-        <div class="row">
-          <div class="col-xs-4">
-            <label id="mid">22.5%: </label>
+
+        <form class="batch">
+          <div class="batch-bean">
+            <label for="bean">Bean:</label>
+            <input type="text" class="form-control" id="bean" placeholder="Panama Gesha">
           </div>
-          <div class="col-xs-4">
-            <label id="high">25.0%: </label>
+          <div>
+            <label for="green-weight">Green Weight:</label>
+            <input type="number" class="form-control" id="green-weight" placeholder="226">
           </div>
-          <div class="col-xs-4"></div>
-        </div>
-      </div>
-      <div class="panel-body" id="roast-attributes">
-        <form class="roast-attributes">
-          <fieldset>
-            <p>
-              <label for="input">Bean:</label>
-              <input type="text" id="bean" width="35" placeholder="Panama Gesha">
-            </p>
-            <p>
-              <label for="green-weight">Green Weight:</label>
-              <input type="number" id="green-weight" placeholder="226">
-            </p>
-            <p>
-              <label for="roast-weight">Roast Weight:</label>
-              <input type="number" id="roast-weight" placeholder="190">
-            </p>
-            <p>
-              <label id="weight-loss">Weight Loss: 0.00%</label>
-            </p>
-            <p>
-              <label id="date-timestamp">Date: </label>
-            </p>
-          </fieldset>
+          <div>
+            <label for="roast-weight">Roast Weight:</label>
+            <input type="number" class="form-control" id="roast-weight" placeholder="190">
+          </div>
+          <button type="button" class="btn btn-primary" id="calc-button">Weight Loss</button>
+          <div class="batch-results">
+            <span id="weight-loss">Weight Loss: 0.00%</span>
+            <span id="date-timestamp">Date: </span>
+          </div>
         </form>
       </div>
     </div>

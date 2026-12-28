@@ -1,48 +1,176 @@
-.jumbotron {
-  padding: 5px;
-  margin-bottom: 5px;
+/* Spacing scale: 4, 8, 16, 24, 32px. Tight inside a group, wide between groups. */
+
+.app-title {
+  margin: 16px 0;
 }
 
-.panel-body {
-	padding: 5px;
+/* Roast: the clock leads, then the controls in the order they are pressed. */
+
+.jumbotron.roast {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 
-h4.stats {
-	margin-top: 0px;
+.jumbotron.roast h1 {
+  margin: 0;
+  font-size: 96px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.col-xs-4 {
-	padding-left: 5px;
-	padding-right: 0px;
+.roast-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-#bean {
-	width: 75%;
+.roast-controls .btn {
+  min-height: 64px;
+  padding: 8px;
+  font-size: 18px;
+  white-space: normal;
 }
 
-h1 {
-  margin-top: 0px;
+.roast-export {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-h3 {
-  margin-top: 0px;
+.roast-export .btn,
+.batch .btn {
+  min-height: 44px;
+}
+
+.jumbotron #save-status {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .btn-export {
-	background-color: #111;
-	border-color: #111;
-	color: #fff;
+  background-color: #111;
+  border-color: #111;
+  color: #fff;
 }
 
 .btn-export:hover,
 .btn-export:focus,
 .btn-export:active {
-	background-color: #000;
-	border-color: #000;
-	color: #fff;
+  background-color: #000;
+  border-color: #000;
+  color: #fff;
 }
 
-#save-status {
-	min-height: 20px;
-	margin-bottom: 0px;
+/* Readouts, grouped by roast phase. One per line, so a new value never wraps
+   and shifts the page mid-roast. */
+
+.panel-body {
+  padding: 16px;
+}
+
+.phases {
+  display: grid;
+  gap: 16px;
+}
+
+.phase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-content: start;
+  justify-items: start;
+}
+
+.phase .label {
+  max-width: 100%;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.development-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 4px 8px;
+  justify-self: stretch;
+  margin-top: 4px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Batch details */
+
+.batch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  margin-top: 32px;
+}
+
+.batch-bean,
+.batch-results,
+.batch .btn {
+  grid-column: 1 / -1;
+}
+
+.batch label {
+  margin-bottom: 4px;
+}
+
+.batch .form-control {
+  height: 44px;
+  font-size: 16px; /* below 16px, iOS zooms the page on focus */
+}
+
+.batch-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-weight: bold;
+}
+
+@media (min-width: 768px) {
+  .roast-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .phases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .phase {
+    gap: 8px;
+  }
+
+  .batch {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .batch-bean,
+  .batch .btn {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 992px) {
+  .jumbotron.roast {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px 32px;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .roast-export {
+    grid-column: 2;
+  }
 }
