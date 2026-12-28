@@ -89,7 +89,7 @@ window.createBeanDrum = function(box, clock) {
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    unit = Math.max(16, Math.min(28, height * 0.145)) / 18;
+    unit = Math.max(11, Math.min(28, height * 0.145)) / 18;
     rise = height * 0.82;
     radius = (width * width / 4 + rise * rise) / (2 * rise);
     centerY = height - 5 * unit - radius;

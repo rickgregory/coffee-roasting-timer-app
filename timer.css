@@ -85,10 +85,6 @@
 
 /* Past 100 minutes, a timer left running has a digit too many for a small phone. */
 @media (max-width: 359px) {
-  .is-long #timer {
-    font-size: 80px;
-  }
-
   .is-long .readout dd {
     font-size: 24px;
   }
@@ -165,8 +161,9 @@
   display: inline;
 }
 
-/* On a short screen the buttons matter more. */
-@media (max-height: 599px) {
+/* On a short screen the buttons matter more. On a phone the drum shares the clock's
+   row, so it takes no height of its own. */
+@media (min-width: 768px) and (max-height: 599px) {
   .drum {
     display: none;
   }
@@ -552,8 +549,122 @@ svg.bean {
   }
 }
 
+/* The clock, the buttons and the running stage times fit one phone screen together. */
+@media (max-width: 767px) {
+  .app-title {
+    margin: 8px 0;
+    font-size: 18px;
+  }
+
+  .jumbotron.roast {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .roast > :not(#timer):not(.drum) {
+    grid-column: 1 / -1;
+  }
+
+  #timer {
+    font-size: clamp(52px, 16.5vw, 72px);
+  }
+
+  .drum {
+    grid-row: 1;
+    grid-column: 2;
+    height: 100%;
+  }
+
+  /* Still 44px to press, but the icon keeps to the corner of the small window. */
+  .drum-toggle {
+    place-items: start end;
+  }
+
+  .drum-toggle svg {
+    width: 12px;
+    height: 12px;
+    padding: 4px;
+  }
+
+  .readout dt {
+    font-size: 14px;
+  }
+
+  .readout dd {
+    font-size: 30px;
+  }
+
+  .roast-controls .btn {
+    min-height: 56px;
+  }
+
+  .panel-body {
+    gap: 16px;
+    padding: 8px;
+  }
+
+  .phases {
+    gap: 8px;
+  }
+
+  /* During a roast, leave out what the buttons and the figures under the clock
+     already show. */
+  .is-running #yellow-time,
+  .is-running #first-crack,
+  .is-running #development,
+  .is-running #development-time {
+    display: none;
+  }
+
+  .is-running .phases {
+    gap: 4px;
+  }
+
+  .is-running .phase {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .is-running .phase .label {
+    padding: 6px;
+  }
+
+  .is-running .development-targets {
+    flex: 1;
+  }
+
+  /* Stands in for the color of the Development % label. */
+  #readout-percent.is-past,
+  #readout-percent.is-over {
+    margin: 0 -4px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background-color: #f0ad4e;
+    color: #1a1a1a;
+  }
+
+  #readout-percent.is-over {
+    background-color: #c12e2a;
+    color: #fff;
+  }
+}
+
+@media (max-width: 374px) {
+  .is-running .phase .label {
+    font-size: 12px;
+  }
+}
+
 /* Export and the longest Undo label share a row on the smallest phones. */
 @media (max-width: 359px) {
+  /* Room for two lines, so a marked time never moves the buttons. */
+  .roast-controls .btn {
+    min-height: 64px;
+    line-height: 1.25;
+  }
+
   .roast-export {
     column-gap: 8px;
   }

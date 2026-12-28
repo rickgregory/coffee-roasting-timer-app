@@ -12,11 +12,13 @@ Cancel roast stops without saving. Cancel and Reset can both be undone until you
 
 After First Crack, the development percentage, development time and next target time are shown beside or below the clock. The Development % label turns orange above 15% and red above 25%, the first and last listed targets.
 
+On a phone, the clock, the buttons and the drying and Maillard times are on one screen during a roast. To make room, the panel below the buttons leaves out what is already shown above it: the Yellow and First Crack times are on their buttons, and the development time and percentage are under the clock, where the percentage takes on the orange or red. All of the labels come back after Drop.
+
 The band above the buttons shows the roast to scale: blue for drying, orange for Maillard and green for development. After First Crack, its marks are the listed drop times. After Drop it fills the full width, so the colors match the percentages. Drying is gray if Yellow was not marked before First Crack or Drop.
 
 The bean on the band turns yellow at Yellow, and brown and split at First Crack. The band is hidden on a phone held sideways, to leave room for the buttons.
 
-The bean drum turns while a roast is running. Its beans change color as you mark each stage, crack over the first 25 seconds after First Crack, and fall into the cooling tray at Drop. The colors follow your marks and the clock: nothing is measured. The button in its corner pauses the animation, and the browser remembers that. The beans also stay still if your device is set to reduce motion. The drum is hidden on short screens, such as a phone held sideways.
+The bean drum turns while a roast is running. Its beans change color as you mark each stage, crack over the first 25 seconds after First Crack, and fall into the cooling tray at Drop. The colors follow your marks and the clock: nothing is measured. The button in its corner pauses the animation, and the browser remembers that. The beans also stay still if your device is set to reduce motion. On a phone the drum is a small window beside the clock. It is hidden on wide, short screens, such as a large phone held sideways.
 
 On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 

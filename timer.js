@@ -518,6 +518,9 @@ window.onload=function() {
     $("#development-time")
       .toggleClass("label-warning", percent > developmentTargets[0].percent)
       .toggleClass("label-danger", percent > developmentTargets[developmentTargets.length - 1].percent);
+    $("#readout-percent")
+      .toggleClass("is-past", percent > developmentTargets[0].percent)
+      .toggleClass("is-over", percent > developmentTargets[developmentTargets.length - 1].percent);
 
     $.each(developmentTargets, function(i, target) {
       var targetTime = timeOfTarget(target);
