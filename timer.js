@@ -1,290 +1,503 @@
 window.onload=function() {
-  var start = 0;
-  var stop = 0;
-  var interval = 0;
-  var fcInterval = 0;
-  var yellowInterval = 0;
-  var timerRunning = 0;
-  var yellowMark = 0;
-  var firstCrack = 0;
+  // Epoch milliseconds, 0 until marked. Everything on screen is derived from these.
   var startTime = 0;
   var yellowTime = 0;
   var firstCrackTime = 0;
   var dropTime = 0;
+
+  var tick = 0;
+  var clearedRoast = null;      // what Undo brings back after Cancel roast or Reset
+  var removedRoasts = [];       // exported roasts that this roast's drop cleared out
+  var memoryRoasts = null;      // stands in for storage while it is full or blocked
+  var undoDropUntil = 0;
+  var undoDropTimeout = 0;
+  var startButtonReadyAt = 0;
+  var undoReadyAt = 0;
+
+  var MIN_SAVED_ROAST = 60 * 1000;            // shorter runs are slips or tests
+  var MAX_RESUMED_ROAST = 2 * 60 * 60 * 1000; // older ones were abandoned
+  var UNDO_DROP_WINDOW = 30 * 1000;
+  var START_GUARD = 3000;       // Start turns into Cancel roast under the same finger
+  var REPEAT_GUARD = 1000;
+
+  var STORAGE_FAILED = "Not saved: browser storage is full or blocked. Export before you leave this page.";
+
+  var developmentTargets = [
+    { id: "#lowest", percent: 15 },
+    { id: "#lower", percent: 17.5 },
+    { id: "#low", percent: 20 },
+    { id: "#mid", percent: 22.5 },
+    { id: "#high", percent: 25 }
+  ];
+
   var roastStorageKey = "coffeeRoastingTimer.pendingExport.v2";
   var legacyRoastStorageKey = "coffeeRoastingTimer.history.v1";
+  var activeRoastStorageKey = "coffeeRoastingTimer.activeRoast.v1";
 
-  function yellow() {
-    if (start != 0 && timerRunning == 1) {
-      yellowTime = Date.now();
-      yellowMark = yellowTime;
-      var dryingAtYellow = (yellowMark - startTime) / 1000;
-      $("#yellow-time").text("Yellow Starts: " + timeToString(yellowMark - start));
-      $("#drying").text("Drying Total Time: " + formatTime(dryingAtYellow));
-      $("#drying-percent").text("Drying %: 100.0%");
-      $("#maillard-percent, #yellow-percent").removeClass("label-warning");
-      $("#maillard-percent, #yellow-percent").removeClass("label-danger");
-      $("#maillard-percent, #yellow-percent").text("Maillard %: 0.0%");
-      updatePhases();
+  function isRunning() {
+    return startTime != 0 && dropTime == 0;
+  }
 
-      if (yellowInterval != 0) {
-        clearInterval(yellowInterval);
-      }
-      yellowInterval = setInterval(function() {
-        // Keep phase-derived values (like Drying %) live while roast is running.
-        updatePhases();
-      }, 1000);
+  /* Roast events */
+
+  function startRoast() {
+    startTime = Date.now();
+    clearedRoast = null;
+    removedRoasts = [];
+    startButtonReadyAt = startTime + START_GUARD;
+    setSaveStatus("");
+    roastChanged();
+  }
+
+  function markYellow() {
+    if (!isRunning() || yellowTime || firstCrackTime) {
+      return;
     }
+
+    yellowTime = Date.now();
+    setSaveStatus("Yellow marked at " + timeToString(yellowTime - startTime) + ".");
+    roastChanged();
+  }
+
+  function markFirstCrack() {
+    if (!isRunning() || firstCrackTime) {
+      return;
+    }
+
+    firstCrackTime = Date.now();
+    setSaveStatus("First Crack marked at " + timeToString(firstCrackTime - startTime) + ".");
+    roastChanged();
   }
 
   function drop() {
-    if (start != 0 && timerRunning == 1 && dropTime == 0) {
-      finalizeRoast(Date.now());
-    }
-  }
-
-  function finalizeRoast(finalTime) {
-    dropTime = finalTime;
-    stopClock();
-
-    var roastDateLabel = new moment(dropTime).format('MMM Do YYYY, h:mm:ss a');
-    $("#date-timestamp").text("Date: " + roastDateLabel);
-
-    if (yellowTime == 0 && startTime) {
-      yellowTime = dropTime;
-      $("#yellow-time").text("Yellow Starts: " + timeToString(yellowTime - start));
+    if (!isRunning()) {
+      return;
     }
 
-    updatePhases();
+    dropTime = Date.now();
+    undoDropUntil = dropTime + UNDO_DROP_WINDOW;
+    undoDropTimeout = setTimeout(endUndoDrop, UNDO_DROP_WINDOW);
+    roastChanged();
 
-    if (firstCrackTime && startTime) {
-      var finalDevelopment = (dropTime - firstCrackTime) / 1000;
-      var finalTotal = (dropTime - startTime) / 1000;
-      var finalDevPercent = 0;
-
-      if (finalTotal > 0) {
-        finalDevPercent = (finalDevelopment / finalTotal * 100).toFixed(2);
-      }
-      $("#development-time").text("Development %: " + finalDevPercent + "%");
+    if (!longEnoughToSave()) {
+      setSaveStatus("Not saved: the roast was under 1 minute.");
+    } else if (saveRoastRecord()) {
+      setSaveStatus("Batch saved for export at " + new moment(dropTime).format('h:mm:ss a') + ".");
     } else {
-      $("#development-time").text("Development %: n/a (set First Crack)");
-      if (startTime) {
-        $("#drying").text("Drying Total Time: " + formatTime((dropTime - startTime) / 1000));
-        $("#drying-percent").text("Drying %: 100.0%");
-        $("#maillard-percent, #yellow-percent").text("Maillard %: 0.0%");
-      }
-      $("#maillard").text("Maillard Total Time: n/a");
-      $("#development").text("Development (Time): n/a");
+      setSaveStatus(STORAGE_FAILED, true);
     }
-
-    saveRoastRecord();
-    setSaveStatus("Batch saved for export at " + new moment(dropTime).format('h:mm:ss a') + ".");
   }
 
-  // The drop ends the roast: freeze the clock on the drop time and offer Reset.
-  function stopClock() {
-    timerRunning = 2;
-    stop = dropTime;
-
-    clearInterval(interval);
-    clearInterval(fcInterval);
-    clearInterval(yellowInterval);
-
-    $(".jumbotron h1#timer").text(timeToString(dropTime - start));
-    $("#start-button").text("Reset");
-    $("#start-button").removeClass("btn-danger");
-    $("#start-button").addClass("btn-warning");
+  function longEnoughToSave() {
+    return dropTime - startTime >= MIN_SAVED_ROAST;
   }
-  
-  $("#start-button").click(function() {
-    if (interval == 0) {
-      start = new Date().getTime();
-      startTime = Date.now();
+
+  function cancelRoast() {
+    clearRoast("Cancel");
+    setSaveStatus("Roast canceled, not saved.");
+    roastChanged();
+  }
+
+  function resetRoast() {
+    var weightMissing = longEnoughToSave() && $("#roast-weight").val() === "";
+
+    clearRoast("Reset");
+    // Belongs to the finished batch: left in place, it would be saved with the next one.
+    $("#roast-weight").val("");
+    renderWeights(true);
+    setSaveStatus(weightMissing ? "Roast weight not entered. Press Undo Reset to add it." : "");
+    roastChanged();
+  }
+
+  function clearRoast(action) {
+    clearedRoast = {
+      action: action,
+      start: startTime,
+      yellow: yellowTime,
+      firstCrack: firstCrackTime,
+      drop: dropTime,
+      bean: $("#bean").val(),
+      greenWeight: $("#green-weight").val(),
+      roastWeight: $("#roast-weight").val()
+    };
+    startButtonReadyAt = Date.now() + REPEAT_GUARD;
+    startTime = 0;
+    yellowTime = 0;
+    firstCrackTime = 0;
+    dropTime = 0;
+    endUndoDrop();
+  }
+
+  /* Undo takes back the latest event only. The clock runs on wall time, so a
+     roast picked up again shows the right time. */
+
+  function undoableEvent() {
+    if (dropTime) {
+      return Date.now() < undoDropUntil ? "Drop" : "";
     }
-  
-    if (timerRunning == 1) {
-      drop();
-    } else if (timerRunning == 2) {
-      start = 0;
-      stop = 0;
-      interval = 0;
-      fcInterval = 0;
-      yellowInterval = 0;
-      timerRunning = 0;
-      yellowMark = 0;
-      firstCrack = 0;
-      startTime = 0;
-      yellowTime = 0;
-      firstCrackTime = 0;
+    if (firstCrackTime) {
+      return "First Crack";
+    }
+    if (yellowTime) {
+      return "Yellow";
+    }
+    return clearedRoast ? clearedRoast.action : "";
+  }
+
+  function undo() {
+    var undone = undoableEvent();
+    var button = "#start-button";
+
+    if (!undone || Date.now() < undoReadyAt) {
+      return;
+    }
+    undoReadyAt = Date.now() + REPEAT_GUARD;
+
+    if (undone == "Drop") {
+      removeSavedRoast();
       dropTime = 0;
-      $(this).text("Start");
-      $(this).removeClass("btn-warning");
-      $(this).addClass("btn-primary");
-      $(".jumbotron h1#timer").text("00:00");
-      $("#yellow-time").text("Yellow Starts: ");
-      $("#maillard-percent, #yellow-percent").text("Maillard %: ");
-      $("#maillard-percent, #yellow-percent").removeClass("label-warning");
-      $("#maillard-percent, #yellow-percent").removeClass("label-danger");
-      $("#first-crack").text("First Crack Starts: ");
-      $("#development-time").text("Development %: ");
-      $("#development-time").removeClass("label-warning");
-      $("#development-time").removeClass("label-danger");
-      $("#drying").text("Drying Total Time: ");
-      $("#drying-percent").text("Drying %: ");
-      $("#maillard").text("Maillard Total Time: ");
-      $("#development").text("Development (Time): ");
-      $("#lowest").text("15.0%: ");
-      $("#lower").text("17.5%: ");
-      $("#low").text("20.0%: ");
-      $("#mid").text("22.5%: ");
-      $("#high").text("25.0%: ");
-      $("#weight-loss").text("Weight Loss: ");
-      // Belongs to the finished batch: left in place, it would be saved with the next one.
-      $("#roast-weight").val("");
-      $("#date-timestamp").text("Date: ");
-      setSaveStatus("");
+      endUndoDrop();
+      button = "#drop-button";
+    } else if (undone == "First Crack") {
+      firstCrackTime = 0;
+      button = "#first-crack-button";
+    } else if (undone == "Yellow") {
+      yellowTime = 0;
+      button = "#yellow-button";
     } else {
-      timerRunning = 1;
-      $(this).text("Stop");
-      $(this).removeClass("btn-primary");
-      $(this).addClass("btn-danger");
-      setSaveStatus("");
-  
-      interval = setInterval(function() {
-        $(".jumbotron h1#timer").text(timeToString(new Date().getTime() - start));
-      }, 100)
+      startTime = clearedRoast.start;
+      yellowTime = clearedRoast.yellow;
+      firstCrackTime = clearedRoast.firstCrack;
+      dropTime = clearedRoast.drop;
+      startButtonReadyAt = Date.now() + REPEAT_GUARD;
+    }
+
+    setSaveStatus(undone + " undone." + (dropTime ? "" : " The roast is still running."));
+    if (undone == "Reset") {
+      restoreBatchDetails();
+      button = "#roast-weight";
+    }
+    if (undone == "Reset" || undone == "Cancel") {
+      clearedRoast = null;
+    }
+    roastChanged();
+
+    if (!undoableEvent()) {
+      $(button).focus(); // the Undo button just went away
+    }
+  }
+
+  function endUndoDrop() {
+    clearTimeout(undoDropTimeout);
+    undoDropUntil = 0;
+    renderUndo();
+  }
+
+  // A roast weight typed since the Reset was meant for this roast, so it stays.
+  function restoreBatchDetails() {
+    var typedWeight = $("#roast-weight").val();
+
+    $("#bean").val(clearedRoast.bean);
+    $("#green-weight").val(clearedRoast.greenWeight);
+    $("#roast-weight").val(typedWeight || clearedRoast.roastWeight);
+    if (typedWeight) {
+      updateSavedBatch();
+    }
+    renderWeights(true);
+  }
+
+  /* The roast on screen is stored as it happens, so a reload picks it up again.
+     A finished one stays until Reset, so its weights can still be added. */
+
+  function storeActiveRoast() {
+    try {
+      if (!startTime) {
+        localStorage.removeItem(activeRoastStorageKey);
+        return;
+      }
+
+      localStorage.setItem(activeRoastStorageKey, JSON.stringify({
+        start: startTime,
+        yellow: yellowTime,
+        firstCrack: firstCrackTime,
+        drop: dropTime,
+        bean: $("#bean").val(),
+        greenWeight: $("#green-weight").val(),
+        roastWeight: $("#roast-weight").val()
+      }));
+    } catch (e) {
+      // Storage full or blocked: the timer still works, it just can't survive a reload.
+    }
+  }
+
+  function resumeActiveRoast() {
+    var saved;
+    var age;
+
+    try {
+      saved = JSON.parse(localStorage.getItem(activeRoastStorageKey));
+    } catch (e) {
+      return;
+    }
+
+    age = saved ? Date.now() - saved.start : -1;
+    if (!(age >= 0 && age < MAX_RESUMED_ROAST)) {
+      return;
+    }
+
+    startTime = saved.start;
+    yellowTime = saved.yellow || 0;
+    firstCrackTime = saved.firstCrack || 0;
+    dropTime = saved.drop || 0;
+    $("#bean").val(saved.bean || "");
+    $("#green-weight").val(saved.greenWeight || "");
+    $("#roast-weight").val(saved.roastWeight || "");
+    setSaveStatus(dropTime ? "Last roast restored. You can still add its weights." : "Roast resumed.");
+  }
+
+  /* Display */
+
+  function roastChanged() {
+    storeActiveRoast();
+    clearInterval(tick);
+    if (isRunning()) {
+      tick = setInterval(renderTimes, 100);
+    }
+    renderControls();
+    renderTimes();
+    setText("#date-timestamp", "Date: " + (dropTime ? new moment(dropTime).format('MMM Do YYYY, h:mm:ss a') : ""));
+  }
+
+  function renderControls() {
+    var startButton = $("#start-button").removeClass("btn-primary btn-default");
+
+    if (isRunning()) {
+      startButton.text("Cancel roast").addClass("btn-default");
+    } else if (dropTime) {
+      startButton.text("Reset").addClass("btn-primary");
+    } else {
+      startButton.text("Start").addClass("btn-primary");
+    }
+
+    renderMark("#yellow-button", "Yellow", yellowTime, "Yellow / Maillard", firstCrackTime || dropTime);
+    renderMark("#first-crack-button", "First Crack", firstCrackTime, "First Crack", dropTime);
+    renderMark("#drop-button", "Drop", dropTime, "Drop", false);
+    renderUndo();
+  }
+
+  // aria-disabled rather than disabled, so a keyboard user keeps their place.
+  function renderMark(button, name, time, prompt, missed) {
+    var label = prompt;
+
+    if (time) {
+      label = name + " " + timeToString(time - startTime);
+    } else if (missed) {
+      label = name + " not marked";
+    }
+
+    $(button).text(label)
+      .toggleClass("is-locked", !!(time || missed))
+      .toggleClass("is-waiting", !startTime)
+      .attr("aria-disabled", time || missed || !startTime ? "true" : null);
+  }
+
+  function renderUndo() {
+    var event = undoableEvent();
+
+    if (event) {
+      $("#undo-button").text("Undo " + event);
+    }
+    $("#undo-button").toggleClass("is-idle", !event);
+  }
+
+  function renderTimes() {
+    var now = 0;
+    var total = 0;
+
+    if (startTime) {
+      // Whole seconds while running, so the figures change together, once a second.
+      now = dropTime || Math.max(
+        startTime + Math.floor((Date.now() - startTime) / 1000) * 1000,
+        yellowTime,
+        firstCrackTime
+      );
+      total = now - startTime;
+    }
+
+    setText("#timer", timeToString(total));
+    renderPhases(now, total);
+    renderDevelopment(now, total);
+  }
+
+  function renderPhases(now, total) {
+    var missed = !yellowTime && (firstCrackTime || dropTime) ? "not marked" : "";
+    var drying = yellowTime - startTime;
+    var maillard = (firstCrackTime || now) - yellowTime;
+
+    setText("#drying", "Drying Total Time: " + (yellowTime ? formatTime(drying / 1000) : missed));
+    setText("#drying-percent", "Drying %: " + (yellowTime ? percentOf(drying, total, 1) + "%" : missed));
+    setText("#yellow-time", "Yellow Starts: " + (yellowTime ? timeToString(drying) : missed));
+    setText("#maillard", "Maillard Total Time: " + (yellowTime ? formatTime(maillard / 1000) : missed));
+    setText("#maillard-percent", "Maillard %: " + (yellowTime ? percentOf(maillard, total, 1) + "%" : missed));
+  }
+
+  function renderDevelopment(now, total) {
+    var toFirstCrack = firstCrackTime - startTime;
+    var development = now - firstCrackTime;
+    var percent = firstCrackTime ? percentOf(development, total, 2) : 0;
+    var next = null;
+    var missed = !firstCrackTime && dropTime ? "not marked" : "";
+
+    $("#development-time")
+      .toggleClass("label-warning", percent > 15)
+      .toggleClass("label-danger", percent > 20);
+
+    $.each(developmentTargets, function(i, target) {
+      var targetTime = toFirstCrack / (1 - target.percent / 100);
+
+      setText(target.id, target.percent.toFixed(1) + "%: " + (firstCrackTime ? timeToString(targetTime) : ""));
+      if (firstCrackTime && !next && targetTime > total) {
+        next = { label: target.percent + "% at", time: timeToString(targetTime) };
+      }
+    });
+
+    if (!firstCrackTime) {
+      setText("#first-crack", "First Crack Starts: " + missed);
+      setText("#development", "Development (Time): " + missed);
+      setText("#development-time", "Development %: " + missed);
+      setReadout("\u2013", "\u2013", "Next target", "\u2013");
+      return;
+    }
+
+    setText("#first-crack", "First Crack Starts: " + timeToString(toFirstCrack));
+    setText("#development", "Development (Time): " + formatTime(development / 1000));
+    setText("#development-time", "Development %: " + percent + "%");
+
+    if (dropTime) {
+      next = { label: "Dropped at", time: timeToString(total) };
+    } else if (!next) {
+      next = { label: "Next target", time: "Past" };
+    }
+    setReadout(percentOf(development, total, 1) + "%", formatTime(development / 1000), next.label, next.time);
+  }
+
+  function setReadout(percent, time, nextLabel, nextTime) {
+    setText("#readout-percent", percent);
+    setText("#readout-time", time);
+    setText("#readout-next-label", nextLabel);
+    setText("#readout-next", nextTime);
+  }
+
+  function setText(selector, text) {
+    var element = $(selector);
+
+    if (element.text() !== text) {
+      element.text(text);
+    }
+  }
+
+  function percentOf(part, total, decimals) {
+    return (total > 0 ? part / total * 100 : 0).toFixed(decimals);
+  }
+
+  /* Controls */
+
+  $("#start-button").click(function() {
+    if (Date.now() < startButtonReadyAt) {
+      return;
+    }
+
+    if (isRunning()) {
+      cancelRoast();
+    } else if (dropTime) {
+      resetRoast();
+    } else {
+      startRoast();
     }
   });
 
-  $("#yellow-button").click(function() {
-    yellow();
-  });
-  
-  $("#first-crack-button").click(function() {
-    if (start != 0 && timerRunning == 1) {
-      firstCrackTime = Date.now();
-      firstCrack = firstCrackTime;
-      $("#first-crack").addClass("label-success");
-      $("#first-crack").text("First Crack Starts: " + timeToString(firstCrack - start));
-      $("#firstCrackButtons").toggle();
-      $("#development-time").removeClass("label-warning");
-      $("#development-time").removeClass("label-danger");
-      updatePhases();
-
-      if (yellowTime && startTime) {
-        var maillardAtFirstCrack = (firstCrackTime - yellowTime) / 1000;
-        var totalAtFirstCrack = (firstCrackTime - startTime) / 1000;
-        var maillardPercentAtFirstCrack = 0;
-
-        if (totalAtFirstCrack > 0) {
-          maillardPercentAtFirstCrack = (maillardAtFirstCrack / totalAtFirstCrack * 100).toFixed(1);
-        }
-
-        $("#maillard").text("Maillard Total Time: " + formatTime(maillardAtFirstCrack));
-        $("#maillard-percent, #yellow-percent").text("Maillard %: " + maillardPercentAtFirstCrack + "%");
-      }
-  
-      if (fcInterval != 0) {
-        clearInterval(fcInterval); 
-      }
-
-      if (yellowInterval != 0) {
-        clearInterval(yellowInterval);
-      }
-
-      fcInterval = setInterval(function() {
-        var firstCrackMillis = firstCrack - start;
-        var firstCrackSeconds = Math.floor(firstCrackMillis / 1000);
-        var currentTimeMillis = new Date().getTime() - start;
-        var currentTimeSeconds = Math.floor(currentTimeMillis / 1000);
-        var developmentTime = ((1 - (firstCrackSeconds / currentTimeSeconds)) * 100).toFixed(2);
-  
-        $("#development-time").text("Development %: " + developmentTime + "%");
-        if (developmentTime > 15) {
-          $("#development-time").addClass("label-warning");
-        }
-        if (developmentTime > 20) {
-          $("#development-time").addClass("label-danger");
-        }
-      }, 1000)
-  
-      var developmentTimeMillis = firstCrack - start;
-      $("#lowest").text("15.0%: " + timeToString(developmentTimeMillis / .85));
-      $("#lower").text("17.5%: " + timeToString(developmentTimeMillis / .825));
-      $("#low").text("20.0%: " + timeToString(developmentTimeMillis / .8));
-      $("#mid").text("22.5%: " + timeToString(developmentTimeMillis / .775));
-      $("#high").text("25.0%: " + timeToString(developmentTimeMillis / .75));
-    }
-  });
-
-  $("#drop-button").click(function() {
-    drop();
-  });
+  $("#yellow-button").click(markYellow);
+  $("#first-crack-button").click(markFirstCrack);
+  $("#drop-button").click(drop);
+  $("#undo-button").click(undo);
 
   $("#calc-button").click(function() {
-    var greenWeight = $("#green-weight").val() || 0;
-    var roastWeight = $("#roast-weight").val() || 0;
-    $("#weight-loss").text("Weight Loss: " + calcWeightLoss(greenWeight, roastWeight) + "%");
-    $("#date-timestamp").text("Date: " + new moment().format('MMM Do YYYY, h:mm:ss a'));
+    renderWeights(true);
+    if (!$("#weight-note").text() && !readWeights().loss) {
+      $("#weight-note").text("Enter both weights.");
+    }
   });
 
   // Beans are weighed after the drop, so entries made then belong to the saved batch.
-  $("#bean, #green-weight, #roast-weight").on("input", updateSavedBatch);
+  $("#bean, #green-weight, #roast-weight").on("input", function() {
+    renderWeights(false);
+    if (startTime) {
+      storeActiveRoast();
+    }
+    if (dropTime) {
+      updateSavedBatch();
+    } else if (!startTime && this.id == "roast-weight" && this.value !== "") {
+      setSaveStatus("This weight is not added to a finished roast." +
+        (undoableEvent() == "Reset" ? " Press Undo Reset to add it to the last one." : ""), true);
+    }
+  }).on("change", function() {
+    renderWeights(true);
+  });
 
   $("#export-button").click(function() {
     exportHistoryCsv();
   });
 
-  function calcWeightLoss(greenWeight, roastWeight) {
-    var weightLoss = 0;
+  /* Weights */
 
-    if (greenWeight != 0 && roastWeight !=0) {
-      weightLoss = 100*((greenWeight - roastWeight)/greenWeight);
+  // Impossible weights come back blank, so they are never saved.
+  function readWeights() {
+    var green = $("#green-weight").val();
+    var roast = $("#roast-weight").val();
+    var invalid = $("#green-weight, #roast-weight").filter(function() {
+      return this.validity.badInput || (this.value !== "" && !(Number(this.value) > 0));
+    });
+    var problem = "";
+
+    if (invalid.length) {
+      problem = "Weights not saved: enter numbers above 0.";
+    } else if (green !== "" && roast !== "" && Number(roast) > Number(green)) {
+      invalid = $("#green-weight, #roast-weight");
+      problem = "Weights not saved: roast weight is above green weight.";
     }
 
-    return weightLoss.toFixed(2);
-  }
-
-  function setSaveStatus(message) {
-    $("#save-status").text(message || "");
-  }
-
-  function updatePhases() {
-    if (yellowTime && startTime) {
-      var drying = (yellowTime - startTime) / 1000;
-      var totalForDryingPercent = ((dropTime || Date.now()) - startTime) / 1000;
-      var maillardEndTime = firstCrackTime || dropTime || Date.now();
-      var maillard = (maillardEndTime - yellowTime) / 1000;
-      var totalForMaillardPercent = ((dropTime || Date.now()) - startTime) / 1000;
-      var dryingPercent = 0;
-      var maillardPercent = 0;
-
-      if (totalForDryingPercent > 0) {
-        dryingPercent = (drying / totalForDryingPercent * 100).toFixed(1);
-      }
-
-      if (totalForMaillardPercent > 0) {
-        maillardPercent = (maillard / totalForMaillardPercent * 100).toFixed(1);
-      }
-
-      $("#drying").text("Drying Total Time: " + formatTime(drying));
-      $("#drying-percent").text("Drying %: " + dryingPercent + "%");
-      $("#maillard").text("Maillard Total Time: " + formatTime(maillard));
-      $("#maillard-percent, #yellow-percent").text("Maillard %: " + maillardPercent + "%");
+    if (problem) {
+      return { green: "", roast: "", loss: "", problem: problem, invalid: invalid };
     }
+    return {
+      green: green,
+      roast: roast,
+      loss: green !== "" && roast !== "" ? (100 * (green - roast) / green).toFixed(2) : "",
+      problem: "",
+      invalid: invalid
+    };
+  }
 
-    if (dropTime && firstCrackTime && startTime) {
-      var development = (dropTime - firstCrackTime) / 1000;
+  // A half-typed weight can look wrong, so a new problem waits until the field is left.
+  function renderWeights(showProblem) {
+    var weights = readWeights();
 
-      $("#development").text("Development (Time): " + formatTime(development));
+    setText("#weight-loss", "Weight Loss: " + (weights.loss ? weights.loss + "%" : "\u2013"));
+    if (showProblem || !weights.problem) {
+      $("#green-weight, #roast-weight").attr("aria-invalid", null);
+      weights.invalid.attr("aria-invalid", "true");
+      setText("#weight-note", weights.problem);
     }
   }
+
+  function setSaveStatus(message, isWarning) {
+    $("#save-status").text(message || "").toggleClass("is-warning", !!isWarning);
+  }
+
+  /* Saved roasts: each waits until it is exported, and is then kept until the next
+     roast is saved, in case the file was not. */
 
   function saveRoastRecord() {
-    if (!startTime || !dropTime) {
-      return;
-    }
-
     var totalSeconds = (dropTime - startTime) / 1000;
     var dryingSeconds = yellowTime ? (yellowTime - startTime) / 1000 : null;
     var maillardEndTime = firstCrackTime || dropTime;
@@ -292,11 +505,12 @@ window.onload=function() {
     var developmentSeconds = firstCrackTime ? (dropTime - firstCrackTime) / 1000 : null;
 
     var record = {
-      date: roastRecordDate(),
+      id: dropTime,
+      date: new moment(dropTime).format('YYYY-MM-DD HH:mm:ss'),
       totalTime: formatTime(totalSeconds),
-      yellowTime: yellowTime ? timeToString(yellowTime - start) : "",
-      firstCrackTime: firstCrackTime ? timeToString(firstCrackTime - start) : "",
-      dropTime: timeToString(dropTime - start),
+      yellowTime: yellowTime ? timeToString(yellowTime - startTime) : "",
+      firstCrackTime: firstCrackTime ? timeToString(firstCrackTime - startTime) : "",
+      dropTime: timeToString(dropTime - startTime),
       dryingTime: dryingSeconds == null ? "" : formatTime(dryingSeconds),
       dryingPercent: dryingSeconds == null || totalSeconds <= 0 ? "" : (dryingSeconds / totalSeconds * 100).toFixed(1),
       maillardTime: maillardSeconds == null ? "" : formatTime(maillardSeconds),
@@ -305,73 +519,106 @@ window.onload=function() {
       developmentPercent: developmentSeconds == null || totalSeconds <= 0 ? "" : (developmentSeconds / totalSeconds * 100).toFixed(2)
     };
 
-    storeRoastRecord(addBatchDetails(record));
-  }
+    var roasts = getRoasts();
 
-  function roastRecordDate() {
-    return new moment(dropTime).format('YYYY-MM-DD HH:mm:ss');
+    removedRoasts = roasts.filter(isExported);
+    renderWeights(true);
+    return writeRoasts(roasts.filter(isPending).concat(addBatchDetails(record)));
   }
 
   function addBatchDetails(record) {
-    var greenWeight = $("#green-weight").val() || "";
-    var roastWeight = $("#roast-weight").val() || "";
-    var weightLoss = "";
-
-    if (greenWeight !== "" && roastWeight !== "") {
-      weightLoss = calcWeightLoss(greenWeight, roastWeight);
-      $("#weight-loss").text("Weight Loss: " + weightLoss + "%");
-    }
+    var weights = readWeights();
 
     record.bean = $("#bean").val() || "";
-    record.greenWeight = greenWeight;
-    record.roastWeight = roastWeight;
-    record.weightLossPercent = weightLoss;
+    record.greenWeight = weights.green;
+    record.roastWeight = weights.roast;
+    record.weightLossPercent = weights.loss;
 
     return record;
   }
 
-  function storeRoastRecord(record) {
-    localStorage.removeItem(legacyRoastStorageKey);
-    localStorage.setItem(roastStorageKey, JSON.stringify([record]));
-  }
-
   function updateSavedBatch() {
-    var record = getRoastHistory()[0];
+    var roasts = getRoasts();
+    var record = roasts.filter(isOnScreen)[0];
+    var wasExported;
 
-    // Only the roast on screen: not one already exported, or saved from another tab.
-    if (!dropTime || !record || record.date !== roastRecordDate()) {
+    if (!longEnoughToSave()) {
+      return;
+    }
+    if (!record) {
+      setSaveStatus("Change not saved: this roast is no longer stored.", true);
       return;
     }
 
-    storeRoastRecord(addBatchDetails(record));
+    wasExported = record.exported;
+    record.exported = false;
+    addBatchDetails(record);
+    if (!writeRoasts(roasts)) {
+      setSaveStatus(STORAGE_FAILED, true);
+    } else if (wasExported) {
+      setSaveStatus("Changed since the export. Export again to include it.", true);
+    }
   }
 
-  function getRoastHistory() {
-    var rawHistory = localStorage.getItem(roastStorageKey);
+  function removeSavedRoast() {
+    var others = getRoasts().filter(function(roast) {
+      return !isOnScreen(roast);
+    });
 
-    if (!rawHistory) {
-      rawHistory = localStorage.getItem(legacyRoastStorageKey);
-    }
+    writeRoasts(removedRoasts.concat(others));
+    removedRoasts = [];
+  }
 
-    if (!rawHistory) {
-      return [];
+  function isOnScreen(roast) {
+    return roast.id === dropTime;
+  }
+
+  function isExported(roast) {
+    return !!roast.exported;
+  }
+
+  function isPending(roast) {
+    return !roast.exported;
+  }
+
+  function getRoasts() {
+    var roasts;
+
+    if (memoryRoasts) {
+      return memoryRoasts;
     }
 
     try {
-      var parsed = JSON.parse(rawHistory);
-      if (!Array.isArray(parsed) || parsed.length === 0) {
-        return [];
+      roasts = JSON.parse(localStorage.getItem(roastStorageKey));
+      if (!roasts) {
+        // The oldest format kept every roast, exported or not: only its last one counts.
+        roasts = (JSON.parse(localStorage.getItem(legacyRoastStorageKey)) || []).slice(-1);
       }
-
-      return [parsed[parsed.length - 1]];
     } catch (e) {
       return [];
     }
+
+    return Array.isArray(roasts) ? roasts : [];
   }
 
-  function clearRoastHistory() {
-    localStorage.removeItem(roastStorageKey);
-    localStorage.removeItem(legacyRoastStorageKey);
+  function writeRoasts(roasts) {
+    try {
+      localStorage.setItem(roastStorageKey, JSON.stringify(roasts));
+      localStorage.removeItem(legacyRoastStorageKey);
+      memoryRoasts = null;
+    } catch (e) {
+      memoryRoasts = roasts;
+    }
+
+    renderExport();
+    return !memoryRoasts;
+  }
+
+  function renderExport() {
+    var roasts = getRoasts();
+    var pending = roasts.filter(isPending).length;
+
+    setText("#export-button", pending ? "Export CSV (" + pending + ")" : roasts.length ? "Export again" : "Export CSV");
   }
 
   function escapeCsvValue(value) {
@@ -391,11 +638,13 @@ window.onload=function() {
   }
 
   function exportHistoryCsv() {
-    var history = getRoastHistory();
+    var roasts = getRoasts();
+    var pending = roasts.filter(isPending);
+    var history = pending.length ? pending : roasts;
     var exportCount = history.length;
 
     if (history.length === 0) {
-      alert("No roast history yet. Complete a roast and press Drop or Stop to save it.");
+      alert("No roast history yet. Complete a roast and press Drop to save it.");
       return;
     }
 
@@ -451,8 +700,14 @@ window.onload=function() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(link.href);
-    clearRoastHistory();
-    setSaveStatus(exportCount + " batch" + (exportCount === 1 ? "" : "es") + " exported to " + filename + ".");
+    $.each(history, function(i, roast) {
+      roast.exported = true;
+    });
+    var stored = writeRoasts(roasts);
+    endUndoDrop(); // the roast is in the file now
+    setSaveStatus(exportCount + " batch" + (exportCount === 1 ? "" : "es") + " exported to " + filename +
+      (stored ? ". Kept here until your next roast is saved." : ". Browser storage is full or blocked, so check that the file was saved."),
+      !stored);
   }
 
   function formatTime(seconds) {
@@ -478,4 +733,9 @@ window.onload=function() {
   
     return timeMinutes + ":" + timeSeconds;
   }
+
+  resumeActiveRoast();
+  roastChanged();
+  renderWeights(true);
+  renderExport();
 }

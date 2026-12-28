@@ -21,15 +21,30 @@
 
     <div class="jumbotron roast">
       <h1 id="timer">00:00</h1>
+      <dl class="readout">
+        <div>
+          <dt>Development</dt>
+          <dd id="readout-percent">&ndash;</dd>
+        </div>
+        <div>
+          <dt>Time</dt>
+          <dd id="readout-time">&ndash;</dd>
+        </div>
+        <div>
+          <dt id="readout-next-label">Next target</dt>
+          <dd id="readout-next">&ndash;</dd>
+        </div>
+      </dl>
       <div class="roast-controls">
         <button type="button" class="btn btn-primary" id="start-button">Start</button>
-        <button type="button" class="btn btn-warning" id="yellow-button">Yellow / Maillard</button>
-        <button type="button" class="btn btn-success" id="first-crack-button">First Crack</button>
-        <button type="button" class="btn btn-danger" id="drop-button">Drop</button>
+        <button type="button" class="btn btn-warning is-waiting" id="yellow-button" aria-disabled="true">Yellow / Maillard</button>
+        <button type="button" class="btn btn-success is-waiting" id="first-crack-button" aria-disabled="true">First Crack</button>
+        <button type="button" class="btn btn-danger is-waiting" id="drop-button" aria-disabled="true">Drop</button>
       </div>
       <div class="roast-export">
         <button type="button" class="btn btn-export" id="export-button">Export CSV</button>
         <p id="save-status" class="text-success" role="status"></p>
+        <button type="button" class="btn btn-default is-idle" id="undo-button">Undo</button>
       </div>
     </div>
 
@@ -41,15 +56,16 @@
             <span class="label label-info" id="drying-percent">Drying %: </span>
           </div>
           <div class="phase">
-            <span class="label label-warning" id="yellow-time">Yellowing Starts: </span>
-            <span class="label label-info" id="maillard">Maillard Total Time: </span>
-            <span class="label label-primary" id="maillard-percent">Maillard %: </span>
+            <span class="label label-warning" id="yellow-time">Yellow Starts: </span>
+            <span class="label label-warning" id="maillard">Maillard Total Time: </span>
+            <span class="label label-warning" id="maillard-percent">Maillard %: </span>
           </div>
           <div class="phase">
-            <span class="label label-primary" id="first-crack">First Crack Starts: </span>
-            <span class="label label-info" id="development">Development (Time): </span>
-            <span class="label label-primary" id="development-time">Development %: </span>
+            <span class="label label-success" id="first-crack">First Crack Starts: </span>
+            <span class="label label-success" id="development">Development (Time): </span>
+            <span class="label label-success" id="development-time">Development %: </span>
             <div class="development-targets">
+              <span class="targets-title">Drop times by development %</span>
               <span id="lowest">15.0%: </span>
               <span id="lower">17.5%: </span>
               <span id="low">20.0%: </span>
@@ -62,20 +78,21 @@
         <form class="batch">
           <div class="batch-bean">
             <label for="bean">Bean:</label>
-            <input type="text" class="form-control" id="bean" placeholder="Panama Gesha">
+            <input type="text" class="form-control" id="bean" placeholder="e.g. Panama Gesha">
           </div>
           <div>
             <label for="green-weight">Green Weight:</label>
-            <input type="number" class="form-control" id="green-weight" placeholder="226">
+            <input type="number" class="form-control" id="green-weight" min="0" step="any" placeholder="e.g. 226">
           </div>
           <div>
             <label for="roast-weight">Roast Weight:</label>
-            <input type="number" class="form-control" id="roast-weight" placeholder="190">
+            <input type="number" class="form-control" id="roast-weight" min="0" step="any" placeholder="e.g. 190">
           </div>
           <button type="button" class="btn btn-primary" id="calc-button">Weight Loss</button>
           <div class="batch-results">
-            <span id="weight-loss">Weight Loss: 0.00%</span>
+            <span id="weight-loss">Weight Loss: &ndash;</span>
             <span id="date-timestamp">Date: </span>
+            <span id="weight-note" role="status"></span>
           </div>
         </form>
       </div>

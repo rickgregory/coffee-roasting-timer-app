@@ -20,6 +20,30 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Development, readable from the roaster. Always present, so First Crack never
+   moves the buttons. */
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.readout dt {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.readout dd {
+  font-size: clamp(30px, 10vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
 .roast-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -33,10 +57,42 @@
   white-space: normal;
 }
 
+/* A marked or missed step: shows its time and no longer responds. */
+.roast-controls .btn.is-locked,
+.roast-controls .btn.is-locked:hover,
+.roast-controls .btn.is-locked:active {
+  border-color: #767676;
+  background-color: #fff;
+  background-image: none;
+  box-shadow: none;
+  color: #1a1a1a;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nothing to mark until Start. */
+.roast-controls .btn.is-waiting,
+.roast-controls .btn.is-waiting:hover,
+.roast-controls .btn.is-waiting:active {
+  border-color: #b5b5b5;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: #595959;
+  cursor: default;
+}
+
 .roast-export {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Keeps its space, so the row never shifts. */
+#undo-button.is-idle {
+  visibility: hidden;
 }
 
 .roast-export .btn,
@@ -45,14 +101,21 @@
 }
 
 .jumbotron #save-status {
-  flex: 1;
+  order: 1;
+  flex: 1 0 100%;
   min-width: 0;
+  min-height: 20px;
   margin: 0;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.25;
   color: #2f6031;
   overflow-wrap: anywhere;
+}
+
+.jumbotron #save-status.is-warning,
+#weight-note {
+  color: #a52521;
 }
 
 /* Bootstrap's colors, adjusted so text reads from across the roaster (4.5:1 or
@@ -135,7 +198,9 @@
   color: #fff;
 }
 
-/* Readouts, grouped by roast phase. One per line, so a new value never wraps
+/* Readouts, grouped by roast phase, each in its button's color: light blue for
+   drying, orange for Maillard, green for development. Only Development % changes
+   color, as a warning (orange above 15%, red above 20%). One per line, so a new value never wraps
    and shifts the page mid-roast. */
 
 .panel-body {
@@ -175,6 +240,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.targets-title {
+  grid-column: 1 / -1;
+}
+
 /* Batch details */
 
 .batch {
@@ -198,6 +267,11 @@
 .batch .form-control {
   height: 44px;
   font-size: 16px; /* below 16px, iOS zooms the page on focus */
+  color: #1a1a1a;
+}
+
+.batch .form-control[aria-invalid="true"] {
+  border-color: #a52521;
 }
 
 .batch-results {
@@ -207,7 +281,29 @@
   font-weight: bold;
 }
 
+/* Export and the longest Undo label share a row on the smallest phones. */
+@media (max-width: 359px) {
+  .roast-export {
+    column-gap: 8px;
+  }
+
+  .roast-export .btn {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+}
+
 @media (min-width: 768px) {
+  .readout {
+    justify-content: start;
+    gap: 48px;
+  }
+
+  .jumbotron #save-status {
+    order: 0;
+    flex: 1 1 0;
+  }
+
   .roast-controls {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -233,12 +329,13 @@
 @media (min-width: 992px) {
   .jumbotron.roast {
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 16px 32px;
+    gap: 16px 48px;
     align-items: center;
     padding: 24px;
   }
 
+  .roast-controls,
   .roast-export {
-    grid-column: 2;
+    grid-column: 1 / -1;
   }
 }
