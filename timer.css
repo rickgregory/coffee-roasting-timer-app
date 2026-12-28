@@ -911,8 +911,15 @@ svg.bean {
     column-gap: 24px;
   }
 
+  /* Fixed too: times past ten minutes, or "Past", never reach the drum. */
   .readout {
     grid-column: 1;
+    grid-template-columns: 164px 142px 118px;
+    gap: 0;
+  }
+
+  .is-long .readout dd {
+    font-size: 40px;
   }
 
   .drum {
