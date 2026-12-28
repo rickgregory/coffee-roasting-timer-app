@@ -45,6 +45,7 @@ window.onload=function() {
 
   function finalizeRoast(finalTime) {
     dropTime = finalTime;
+    stopClock();
 
     var roastDateLabel = new moment(dropTime).format('MMM Do YYYY, h:mm:ss a');
     $("#date-timestamp").text("Date: " + roastDateLabel);
@@ -76,15 +77,23 @@ window.onload=function() {
       $("#development").text("Development (Time): n/a");
     }
 
-    if (fcInterval != 0) {
-      clearInterval(fcInterval);
-    }
-    if (yellowInterval != 0) {
-      clearInterval(yellowInterval);
-    }
-
     saveRoastRecord();
     setSaveStatus("Batch saved for export at " + new moment(dropTime).format('h:mm:ss a') + ".");
+  }
+
+  // The drop ends the roast: freeze the clock on the drop time and offer Reset.
+  function stopClock() {
+    timerRunning = 2;
+    stop = dropTime;
+
+    clearInterval(interval);
+    clearInterval(fcInterval);
+    clearInterval(yellowInterval);
+
+    $(".jumbotron h1#timer").text(timeToString(dropTime - start));
+    $("#start-button").text("Reset");
+    $("#start-button").removeClass("btn-danger");
+    $("#start-button").addClass("btn-warning");
   }
   
   $("#start-button").click(function() {
@@ -95,15 +104,6 @@ window.onload=function() {
   
     if (timerRunning == 1) {
       drop();
-      timerRunning = 2;
-      stop = new Date().getTime();
-      $(this).text("Reset");
-      $(this).removeClass("btn-danger");
-      $(this).addClass("btn-warning");
-  
-      clearInterval(interval);
-      clearInterval(fcInterval);
-      clearInterval(yellowInterval);
     } else if (timerRunning == 2) {
       start = 0;
       stop = 0;
