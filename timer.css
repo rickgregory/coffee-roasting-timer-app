@@ -5,6 +5,13 @@
   font-size: 24px;
 }
 
+.load-error {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #a52521;
+}
+
 ::selection {
   background-color: #2f6fa7;
   color: #fff;
@@ -34,6 +41,7 @@
 
 .jumbotron.roast {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 16px;
   margin-bottom: 16px;
@@ -75,6 +83,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Past 100 minutes, a timer left running has a digit too many for a small phone. */
+@media (max-width: 359px) {
+  .is-long #timer {
+    font-size: 80px;
+  }
+
+  .is-long .readout dd {
+    font-size: 24px;
+  }
+}
+
 /* The roast to scale, with a bean at its leading edge. The bean's color follows the
    marks, and First Crack splits it. */
 
@@ -112,6 +131,12 @@
 
 #band-development {
   background-color: #5cb85c;
+}
+
+/* High contrast modes replace background colors, which would leave the band empty. */
+.band-phase,
+.band-target {
+  forced-color-adjust: none;
 }
 
 /* The listed drop times. */

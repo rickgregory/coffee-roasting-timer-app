@@ -19,6 +19,19 @@
       <a href="./"><span class="label label-primary">Coffee Roasting Timer v3.1</span></a>
     </h1>
 
+    <noscript><p class="load-error">The timer needs JavaScript. Turn it on in your browser, then reload the page.</p></noscript>
+    <p class="load-error" id="load-error" role="alert" hidden></p>
+    <script>
+      // Runs after timer.js. Without this, a missing file leaves buttons that do nothing.
+      window.addEventListener("load", function() {
+        if (!window.timerReady || !window.moment) {
+          var error = document.getElementById("load-error");
+          error.textContent = "The timer did not load completely. Reload the page before you start a roast.";
+          error.hidden = false;
+        }
+      });
+    </script>
+
     <div class="jumbotron roast">
       <div id="timer" role="timer" aria-label="Roast time">00:00</div>
       <dl class="readout">
@@ -90,7 +103,7 @@
         <form class="batch">
           <div class="batch-bean">
             <label for="bean">Bean:</label>
-            <input type="text" class="form-control" id="bean" placeholder="e.g. Panama Gesha">
+            <input type="text" class="form-control" id="bean" maxlength="120" dir="auto" placeholder="e.g. Panama Gesha">
           </div>
           <div>
             <label for="green-weight">Green Weight (g):</label>

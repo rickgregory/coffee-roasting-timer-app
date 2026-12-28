@@ -13,6 +13,11 @@ window.onload=function() {
   var undoDropTimeout = 0;
   var startButtonReadyAt = 0;
   var undoReadyAt = 0;
+  var storedRoast = null;       // the stored roast as this tab last wrote or read it
+  var roastNotStored = false;   // storage is full or blocked, so a reload would lose it
+  var clockAdded = 0;
+  var lastDate = Date.now();
+  var lastUptime = performance.now();
 
   var MIN_SAVED_ROAST = 60 * 1000;            // shorter runs are slips or tests
   var MAX_RESUMED_ROAST = 2 * 60 * 60 * 1000; // older ones were abandoned
@@ -42,15 +47,33 @@ window.onload=function() {
     return startTime != 0 && dropTime == 0;
   }
 
+  /* Wall time, so a roast keeps time while the device sleeps. If the device's clock
+     is set back mid-roast, the lost time is added, so the roast never runs backward. */
+  function currentTime() {
+    var date = Date.now();
+    var uptime = performance.now();
+    var setBack = lastDate + (uptime - lastUptime) - date;
+
+    if (setBack > 1000) {
+      clockAdded += setBack;
+    }
+    lastDate = date;
+    lastUptime = uptime;
+    return date + clockAdded;
+  }
+
   /* Roast events */
 
   function startRoast() {
-    startTime = Date.now();
+    startTime = Math.round(currentTime());
     clearedRoast = null;
     removedRoasts = [];
-    startButtonReadyAt = startTime + START_GUARD;
+    startButtonReadyAt = performance.now() + START_GUARD;
     setSaveStatus("");
     roastChanged();
+    if (roastNotStored) {
+      setSaveStatus("Keep this page open: browser storage is full or blocked, so a reload would lose this roast.", true);
+    }
   }
 
   function markYellow() {
@@ -58,7 +81,7 @@ window.onload=function() {
       return;
     }
 
-    yellowTime = Date.now();
+    yellowTime = Math.round(currentTime());
     setSaveStatus("Yellow marked at " + formatTime((yellowTime - startTime) / 1000) + ".");
     roastChanged();
   }
@@ -68,7 +91,7 @@ window.onload=function() {
       return;
     }
 
-    firstCrackTime = Date.now();
+    firstCrackTime = Math.round(currentTime());
     setSaveStatus("First Crack marked at " + formatTime((firstCrackTime - startTime) / 1000) + ".");
     roastChanged();
   }
@@ -78,8 +101,8 @@ window.onload=function() {
       return;
     }
 
-    dropTime = Date.now();
-    undoDropUntil = dropTime + UNDO_DROP_WINDOW;
+    dropTime = Math.round(currentTime());
+    undoDropUntil = performance.now() + UNDO_DROP_WINDOW;
     undoDropTimeout = setTimeout(endUndoDrop, UNDO_DROP_WINDOW);
     roastChanged();
 
@@ -125,7 +148,7 @@ window.onload=function() {
       greenWeight: $("#green-weight").val(),
       roastWeight: $("#roast-weight").val()
     };
-    startButtonReadyAt = Date.now() + REPEAT_GUARD;
+    startButtonReadyAt = performance.now() + REPEAT_GUARD;
     startTime = 0;
     yellowTime = 0;
     firstCrackTime = 0;
@@ -138,7 +161,7 @@ window.onload=function() {
 
   function undoableEvent() {
     if (dropTime) {
-      return Date.now() < undoDropUntil ? "Drop" : "";
+      return performance.now() < undoDropUntil ? "Drop" : "";
     }
     if (firstCrackTime) {
       return "First Crack";
@@ -153,10 +176,10 @@ window.onload=function() {
     var undone = undoableEvent();
     var button = "#start-button";
 
-    if (!undone || Date.now() < undoReadyAt) {
+    if (!undone || performance.now() < undoReadyAt) {
       return;
     }
-    undoReadyAt = Date.now() + REPEAT_GUARD;
+    undoReadyAt = performance.now() + REPEAT_GUARD;
 
     if (undone == "Drop") {
       removeSavedRoast();
@@ -174,7 +197,7 @@ window.onload=function() {
       yellowTime = clearedRoast.yellow;
       firstCrackTime = clearedRoast.firstCrack;
       dropTime = clearedRoast.drop;
-      startButtonReadyAt = Date.now() + REPEAT_GUARD;
+      startButtonReadyAt = performance.now() + REPEAT_GUARD;
     }
 
     setSaveStatus(undone + " undone." + (dropTime ? "" : " The roast is still running."));
@@ -215,55 +238,113 @@ window.onload=function() {
      A finished one stays until Reset, so its weights can still be added. */
 
   function storeActiveRoast() {
-    try {
-      if (!startTime) {
-        localStorage.removeItem(activeRoastStorageKey);
-        return;
-      }
+    var roast = startTime ? JSON.stringify({
+      start: startTime,
+      yellow: yellowTime,
+      firstCrack: firstCrackTime,
+      drop: dropTime,
+      bean: $("#bean").val(),
+      greenWeight: $("#green-weight").val(),
+      roastWeight: $("#roast-weight").val()
+    }) : null;
 
-      localStorage.setItem(activeRoastStorageKey, JSON.stringify({
-        start: startTime,
-        yellow: yellowTime,
-        firstCrack: firstCrackTime,
-        drop: dropTime,
-        bean: $("#bean").val(),
-        greenWeight: $("#green-weight").val(),
-        roastWeight: $("#roast-weight").val()
-      }));
+    try {
+      if (roast) {
+        localStorage.setItem(activeRoastStorageKey, roast);
+      } else {
+        localStorage.removeItem(activeRoastStorageKey);
+      }
+      storedRoast = roast;
+      roastNotStored = false;
     } catch (e) {
-      // Storage full or blocked: the timer still works, it just can't survive a reload.
+      // The timer still works, it just can't survive a reload.
+      roastNotStored = !!roast;
     }
   }
 
-  function resumeActiveRoast() {
+  // Null if there is no roast in storage or it can't be read.
+  function readStoredRoast() {
     var saved;
-    var age;
 
     try {
-      saved = JSON.parse(localStorage.getItem(activeRoastStorageKey));
+      storedRoast = localStorage.getItem(activeRoastStorageKey);
+      saved = JSON.parse(storedRoast);
     } catch (e) {
-      return;
+      return null;
+    }
+    return saved && saved.start > 0 ? saved : null;
+  }
+
+  function showStoredRoast(saved) {
+    function mark(time) {
+      return time >= saved.start ? Number(time) : 0;
     }
 
-    age = saved ? Date.now() - saved.start : -1;
+    startTime = Number(saved.start);
+    yellowTime = mark(saved.yellow);
+    firstCrackTime = mark(saved.firstCrack);
+    dropTime = mark(saved.drop);
+    $("#bean").val(saved.bean || "");
+    $("#green-weight").val(saved.greenWeight || "");
+    $("#roast-weight").val(saved.roastWeight || "");
+  }
+
+  function resumeActiveRoast() {
+    var saved = readStoredRoast();
+    var age = saved ? currentTime() - saved.start : -1;
+
     if (!(age >= 0 && age < MAX_RESUMED_ROAST)) {
       return;
     }
 
-    startTime = saved.start;
-    yellowTime = saved.yellow || 0;
-    firstCrackTime = saved.firstCrack || 0;
-    dropTime = saved.drop || 0;
-    $("#bean").val(saved.bean || "");
-    $("#green-weight").val(saved.greenWeight || "");
-    $("#roast-weight").val(saved.roastWeight || "");
+    showStoredRoast(saved);
     setSaveStatus(dropTime ? "Last roast restored. You can still add its weights." : "Roast resumed.");
+  }
+
+  /* Tabs open on the timer share one roast. Otherwise a press in one would overwrite
+     the roast running in another. */
+
+  function followOtherTab(removed) {
+    var before = storedRoast;
+    var saved;
+
+    if (roastNotStored) {
+      return; // this tab holds the only copy of its roast
+    }
+
+    saved = readStoredRoast();
+    if (storedRoast === before || (!saved && !removed)) {
+      return;
+    }
+
+    clearedRoast = null;
+    removedRoasts = [];
+    startButtonReadyAt = performance.now() + REPEAT_GUARD;
+    endUndoDrop();
+    if (saved) {
+      showStoredRoast(saved);
+    } else {
+      if (dropTime) {
+        $("#roast-weight").val("");
+      }
+      startTime = 0;
+      yellowTime = 0;
+      firstCrackTime = 0;
+      dropTime = 0;
+    }
+    setSaveStatus("Updated from another tab.");
+    renderRoast();
+    renderWeights(true);
   }
 
   /* Display */
 
   function roastChanged() {
     storeActiveRoast();
+    renderRoast();
+  }
+
+  function renderRoast() {
     clearInterval(tick);
     if (isRunning()) {
       tick = setInterval(renderTimes, 100);
@@ -323,7 +404,7 @@ window.onload=function() {
     if (startTime) {
       // Whole seconds while running, so the figures change together, once a second.
       now = dropTime || Math.max(
-        startTime + Math.floor((Date.now() - startTime) / 1000) * 1000,
+        startTime + Math.floor((currentTime() - startTime) / 1000) * 1000,
         yellowTime,
         firstCrackTime
       );
@@ -331,6 +412,7 @@ window.onload=function() {
     }
 
     setText("#timer", (total < 10 * 60 * 1000 ? "0" : "") + formatTime(total / 1000));
+    $(".roast").toggleClass("is-long", total >= 100 * 60 * 1000);
     renderPhases(now, total);
     renderDevelopment(now, total);
     renderBand(now, total);
@@ -444,7 +526,7 @@ window.onload=function() {
   /* Controls */
 
   $("#start-button").click(function() {
-    if (Date.now() < startButtonReadyAt) {
+    if (performance.now() < startButtonReadyAt) {
       return;
     }
 
@@ -647,7 +729,10 @@ window.onload=function() {
       return [];
     }
 
-    return Array.isArray(roasts) ? roasts : [];
+    // One damaged entry must not stop the others from being saved or exported.
+    return Array.isArray(roasts) ? roasts.filter(function(roast) {
+      return roast && typeof roast == "object";
+    }) : [];
   }
 
   function writeRoasts(roasts) {
@@ -687,6 +772,11 @@ window.onload=function() {
     return safeValue;
   }
 
+  // Spreadsheets run text that starts like a formula, so it gets a leading apostrophe.
+  function plainText(value) {
+    return /^\s*[=+@-]/.test(value) ? "'" + value : value;
+  }
+
   function exportHistoryCsv() {
     var roasts = getRoasts();
     var pending = roasts.filter(isPending);
@@ -722,7 +812,7 @@ window.onload=function() {
       var row = history[i];
       lines.push([
         row.date,
-        row.bean,
+        plainText(row.bean),
         row.totalTime,
         row.yellowTime,
         row.firstCrackTime,
@@ -749,7 +839,10 @@ window.onload=function() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
+    // Some browsers are still reading the file at this point.
+    setTimeout(function() {
+      URL.revokeObjectURL(link.href);
+    }, 60 * 1000);
     $.each(history, function(i, roast) {
       roast.exported = true;
     });
@@ -771,12 +864,41 @@ window.onload=function() {
     $(".band-track").append('<span class="band-target"></span>');
   });
 
+  // Fires only for changes made in other tabs. A null key means everything was cleared.
+  $(window).on("storage", function(event) {
+    var key = event.originalEvent.key;
+
+    if (key === activeRoastStorageKey) {
+      followOtherTab(true);
+    } else if (key === roastStorageKey) {
+      renderExport();
+    }
+  });
+
+  // A sleeping tab can miss those events.
+  $(document).on("visibilitychange", function() {
+    if (!document.hidden) {
+      followOtherTab(false);
+      renderExport();
+    }
+  });
+
+  // Only when leaving would lose a roast. The browser words the question itself.
+  $(window).on("beforeunload", function(event) {
+    if ((isRunning() && roastNotStored) || (memoryRoasts && memoryRoasts.some(isPending))) {
+      event.preventDefault();
+      event.originalEvent.returnValue = "";
+    }
+  });
+
   resumeActiveRoast();
-  roastChanged();
+  renderRoast();
   renderWeights(true);
   renderExport();
 
   // Only from here on, so a restored roast appears in place instead of replaying.
   $(".roast-band").width();
   $(".roast-band").addClass("is-live");
+
+  window.timerReady = true;
 }

@@ -14,6 +14,9 @@ The band above the buttons shows the roast to scale: blue for drying, orange for
 The bean on the band turns yellow at Yellow, and brown and split at First Crack. The band is hidden on a phone held sideways, to leave room for the buttons.
 On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 If the page is reloaded or closed during a roast, the roast resumes when you open it again in the same browser within 2 hours of starting. A finished roast also comes back, until you press Reset, so you can still add its weights.
+Tabs open on the timer in the same browser share one roast: a press in one shows in the others.
+If the device's clock is set back during a roast, the timer carries on from where it was.
+If a file fails to load, the page says so. Reload it before you start.
 
 ## CSV export behavior
 
@@ -24,4 +27,5 @@ When you click Export CSV, the app downloads one CSV with every waiting roast. E
 You can enter or change the bean and weights after the drop: they are added to the saved roast until you press Reset, which also clears the roast weight. To add a weight after that, press Undo Reset.
 If you change a roast after exporting it, it waits for export again.
 Weights are in grams. The weight loss is calculated as you type. Weights must be above 0, and the roast weight cannot be more than the green weight. Otherwise the weights are left blank in the CSV.
-If browser storage is full or blocked, the app says so. Export before you leave the page, or the roast is lost.
+If browser storage is full or blocked, the app says so when you press Start, and the browser asks before you leave the page. Export first, or the roast is lost.
+A bean name that starts with =, +, - or @ gets a leading apostrophe in the CSV, so a spreadsheet does not run it as a formula. Bean names can be up to 120 characters.
