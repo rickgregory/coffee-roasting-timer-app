@@ -5,6 +5,16 @@
   font-size: 24px;
 }
 
+::selection {
+  background-color: #2f6fa7;
+  color: #fff;
+}
+
+/* A fast second tap is a press, not a zoom. */
+.btn {
+  touch-action: manipulation;
+}
+
 /* Dark enough to show on every button color and on white. */
 .btn:focus-visible,
 .app-title a:focus-visible,
@@ -27,6 +37,11 @@
   gap: 16px;
   padding: 16px;
   margin-bottom: 16px;
+  border-radius: 4px;
+}
+
+.panel-primary {
+  border-color: #2f6fa7;
 }
 
 #timer {
@@ -73,12 +88,13 @@
   white-space: normal;
 }
 
-/* A marked or missed step: shows its time and no longer responds. */
+/* A marked or missed step: shows its time and no longer responds, so it sits flat
+   while the live buttons stand out. */
 .roast-controls .btn.is-locked,
 .roast-controls .btn.is-locked:hover,
 .roast-controls .btn.is-locked:active {
-  border-color: #767676;
-  background-color: #fff;
+  border-color: #b5b5b5;
+  background-color: transparent;
   background-image: none;
   box-shadow: none;
   color: #1a1a1a;
@@ -194,6 +210,15 @@
   border-color: #8b1f1b;
 }
 
+/* Outlines dark enough to find the live controls (3:1 or better). */
+.btn-default,
+.btn-default:hover,
+.btn-default:focus,
+.btn-default:active,
+.form-control {
+  border-color: #767676;
+}
+
 .form-control::placeholder {
   color: #6b6b6b;
   opacity: 1;
@@ -247,6 +272,7 @@
 .phase .label {
   max-width: 100%;
   padding: 6px 8px;
+  border-radius: 4px;
   font-size: 14px;
   line-height: 1.25;
   text-align: left;
@@ -290,6 +316,7 @@
   height: 44px;
   font-size: 16px; /* below 16px, iOS zooms the page on focus */
   color: #1a1a1a;
+  caret-color: #2f6fa7;
 }
 
 .batch .form-control[aria-invalid="true"] {

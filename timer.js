@@ -34,6 +34,8 @@ window.onload=function() {
   var legacyRoastStorageKey = "coffeeRoastingTimer.history.v1";
   var activeRoastStorageKey = "coffeeRoastingTimer.activeRoast.v1";
 
+  var EMPTY = "\u2013"; // a figure with no value yet
+
   function isRunning() {
     return startTime != 0 && dropTime == 0;
   }
@@ -267,7 +269,7 @@ window.onload=function() {
     $(".panel-body").toggleClass("is-running", isRunning());
     renderControls();
     renderTimes();
-    setText("#date-timestamp", "Date: " + (dropTime ? new moment(dropTime).format('MMM Do YYYY, h:mm:ss a') : ""));
+    setText("#date-timestamp", "Date: " + (dropTime ? new moment(dropTime).format('MMM Do YYYY, h:mm:ss a') : EMPTY));
   }
 
   function renderControls() {
@@ -326,13 +328,13 @@ window.onload=function() {
       total = now - startTime;
     }
 
-    setText("#timer", timeToString(total));
+    setText("#timer", (total < 10 * 60 * 1000 ? "0" : "") + formatTime(total / 1000));
     renderPhases(now, total);
     renderDevelopment(now, total);
   }
 
   function renderPhases(now, total) {
-    var missed = !yellowTime && (firstCrackTime || dropTime) ? "not marked" : "";
+    var missed = !yellowTime && (firstCrackTime || dropTime) ? "not marked" : EMPTY;
     var drying = yellowTime - startTime;
     var maillard = (firstCrackTime || now) - yellowTime;
 
@@ -348,7 +350,7 @@ window.onload=function() {
     var development = now - firstCrackTime;
     var percent = firstCrackTime ? percentOf(development, total) : 0;
     var next = null;
-    var missed = !firstCrackTime && dropTime ? "not marked" : "";
+    var missed = !firstCrackTime && dropTime ? "not marked" : EMPTY;
 
     $("#development-time")
       .toggleClass("label-warning", percent > developmentTargets[0].percent)
@@ -357,7 +359,7 @@ window.onload=function() {
     $.each(developmentTargets, function(i, target) {
       var targetTime = toFirstCrack / (1 - target.percent / 100);
 
-      setText(target.id, target.percent.toFixed(1) + "%: " + (firstCrackTime ? formatTime(targetTime / 1000) : ""));
+      setText(target.id, target.percent.toFixed(1) + "%: " + (firstCrackTime ? formatTime(targetTime / 1000) : EMPTY));
       if (firstCrackTime && !next && targetTime > total) {
         next = { label: target.percent.toFixed(1) + "% at", time: formatTime(targetTime / 1000) };
       }
@@ -367,7 +369,7 @@ window.onload=function() {
       setText("#first-crack", "First Crack Starts: " + missed);
       setText("#development", "Development (Time): " + missed);
       setText("#development-time", "Development %: " + missed);
-      setReadout("\u2013", "\u2013", "Next target", "\u2013");
+      setReadout(EMPTY, EMPTY, "Next target", EMPTY);
       return;
     }
 
@@ -492,7 +494,7 @@ window.onload=function() {
   function renderWeights(showProblem) {
     var weights = readWeights();
 
-    setText("#weight-loss", "Weight Loss: " + (weights.loss ? weights.loss + "%" : "\u2013"));
+    setText("#weight-loss", "Weight Loss: " + (weights.loss ? weights.loss + "%" : EMPTY));
     if (showProblem || !weights.problem) {
       $("#green-weight, #roast-weight").attr("aria-invalid", null);
       weights.invalid.attr("aria-invalid", "true");
@@ -726,24 +728,6 @@ window.onload=function() {
     var m = Math.floor(seconds / 60);
     var s = Math.floor(seconds % 60);
     return m + ":" + (s < 10 ? "0" : "") + s;
-  }
-  
-  function timeToString(millis) {
-    millis = Math.round(millis);
-    var timeSeconds = Math.floor(millis / 1000);
-    var timeMinutes = Math.floor(timeSeconds / 60);
-
-    if (timeSeconds > 59) {
-      timeSeconds = timeSeconds - (timeMinutes * 60);
-    }
-    if (timeSeconds < 10) {
-      timeSeconds = "0" + timeSeconds;
-    }
-    if (timeMinutes < 10) {
-      timeMinutes = "0" + timeMinutes;
-    }
-  
-    return timeMinutes + ":" + timeSeconds;
   }
 
   resumeActiveRoast();
