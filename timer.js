@@ -43,7 +43,7 @@ window.onload=function() {
   var roastStorageKey = "coffeeRoastingTimer.pendingExport.v2";
   var legacyRoastStorageKey = "coffeeRoastingTimer.history.v1";
   var activeRoastStorageKey = "coffeeRoastingTimer.activeRoast.v1";
-  var detailsStorageKey = "coffeeRoastingTimer.coffeeDetails.v1";
+  var detailsStorageKey = "coffeeRoastingTimer.coffeeDetails.v2";
 
   var EMPTY = "\u2013"; // a figure with no value yet
 
