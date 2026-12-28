@@ -10,6 +10,8 @@ Yellow and First Crack lock once marked, so a second press does not move them.
 Undo reverses the latest mark. A drop can be undone for 30 seconds, and the clock carries on as if it had not stopped.
 Cancel roast stops without saving. Cancel and Reset can both be undone until you press Start again.
 After First Crack, the development percentage, development time and next target time are shown beside or below the clock. The Development % label turns orange above 15% and red above 25%, the first and last listed targets.
+The band above the buttons shows the roast to scale: blue for drying, orange for Maillard and green for development. After First Crack, its marks are the listed drop times. After Drop it fills the full width, so the colors match the percentages. Drying is gray if Yellow was not marked before First Crack or Drop.
+The bean on the band turns yellow at Yellow, and brown and split at First Crack. The band is hidden on a phone held sideways, to leave room for the buttons.
 On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 If the page is reloaded or closed during a roast, the roast resumes when you open it again in the same browser within 2 hours of starting. A finished roast also comes back, until you press Reset, so you can still add its weights.
 

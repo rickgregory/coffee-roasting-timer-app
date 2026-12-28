@@ -35,6 +35,18 @@
           <dd id="readout-next">&ndash;</dd>
         </div>
       </dl>
+      <!-- Drawn from the same times as the figures below, so screen readers skip it. -->
+      <div class="roast-band" aria-hidden="true">
+        <svg class="bean" viewBox="0 0 32 22" width="32" height="22" focusable="false">
+          <path class="bean-half bean-top" d="M2 11C2 5 8 1.5 16 1.5S30 5 30 11C25 14 20.5 12.5 16 11S7 8 2 11Z"/>
+          <path class="bean-half bean-bottom" d="M30 11C30 17 24 20.5 16 20.5S2 17 2 11C7 8 11.5 9.5 16 11S25 14 30 11Z"/>
+        </svg>
+        <div class="band-track">
+          <span class="band-phase" id="band-drying"></span>
+          <span class="band-phase" id="band-maillard"></span>
+          <span class="band-phase" id="band-development"></span>
+        </div>
+      </div>
       <div class="roast-controls">
         <button type="button" class="btn btn-primary" id="start-button">Start</button>
         <button type="button" class="btn btn-warning is-waiting" id="yellow-button" title="Shortcut: Y" aria-keyshortcuts="Y" aria-disabled="true">Yellow / Maillard</button>

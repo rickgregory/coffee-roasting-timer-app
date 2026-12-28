@@ -20,6 +20,8 @@ window.onload=function() {
   var START_GUARD = 3000;       // Start turns into Cancel roast under the same finger
   var REPEAT_GUARD = 1000;
 
+  var USUAL_ROAST = 12 * 60 * 1000;           // length of the empty roast band
+
   var STORAGE_FAILED = "Not saved: browser storage is full or blocked. Export before you leave this page.";
 
   var developmentTargets = [
@@ -331,6 +333,41 @@ window.onload=function() {
     setText("#timer", (total < 10 * 60 * 1000 ? "0" : "") + formatTime(total / 1000));
     renderPhases(now, total);
     renderDevelopment(now, total);
+    renderBand(now, total);
+  }
+
+  /* The band is the roast to scale. While running it has room for a usual roast, or
+     for the last target once First Crack sets it. After Drop the roast fills it, so
+     each color's share is that phase's percentage. */
+
+  function renderBand(now, total) {
+    var lastTarget = firstCrackTime ? timeOfTarget(developmentTargets[developmentTargets.length - 1]) : 0;
+    var scale = dropTime ? total : Math.max(USUAL_ROAST, total, lastTarget * 1.03);
+    var dryingEnd = yellowTime || firstCrackTime || now;
+
+    function share(millis) {
+      return (scale > 0 ? millis / scale * 100 : 0).toFixed(2) + "%";
+    }
+
+    $("#band-drying")
+      .toggleClass("is-missed", !yellowTime && !!(firstCrackTime || dropTime))
+      .css("width", share(dryingEnd - startTime));
+    $("#band-maillard").css("width", share(yellowTime ? (firstCrackTime || now) - yellowTime : 0));
+    $("#band-development").css("width", share(firstCrackTime ? now - firstCrackTime : 0));
+
+    $(".band-target").each(function(i) {
+      $(this).css("left", share(firstCrackTime ? timeOfTarget(developmentTargets[i]) : scale));
+    });
+    $(".roast-band")
+      .toggleClass("is-yellow", !!yellowTime)
+      .toggleClass("is-cracked", !!firstCrackTime)
+      .toggleClass("has-targets", !!firstCrackTime && !dropTime);
+    $(".bean").css("left", "calc((100% - 32px) * " + (scale > 0 ? total / scale : 0).toFixed(4) + ")");
+  }
+
+  // Milliseconds from Start to the drop that gives this development percentage.
+  function timeOfTarget(target) {
+    return (firstCrackTime - startTime) / (1 - target.percent / 100);
   }
 
   function renderPhases(now, total) {
@@ -357,7 +394,7 @@ window.onload=function() {
       .toggleClass("label-danger", percent > developmentTargets[developmentTargets.length - 1].percent);
 
     $.each(developmentTargets, function(i, target) {
-      var targetTime = toFirstCrack / (1 - target.percent / 100);
+      var targetTime = timeOfTarget(target);
 
       setText(target.id, target.percent.toFixed(1) + "%: " + (firstCrackTime ? formatTime(targetTime / 1000) : EMPTY));
       if (firstCrackTime && !next && targetTime > total) {
@@ -730,8 +767,16 @@ window.onload=function() {
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  $.each(developmentTargets, function() {
+    $(".band-track").append('<span class="band-target"></span>');
+  });
+
   resumeActiveRoast();
   roastChanged();
   renderWeights(true);
   renderExport();
+
+  // Only from here on, so a restored roast appears in place instead of replaying.
+  $(".roast-band").width();
+  $(".roast-band").addClass("is-live");
 }
