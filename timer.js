@@ -17,6 +17,7 @@ window.onload=function() {
   var roastNotStored = false;   // storage is full or blocked, so a reload would lose it
   var wakeLock = null;
   var wakeLockPending = false;
+  var drum = null;              // decoration: everything works without it
   var clockAdded = 0;
   var lastDate = Date.now();
   var lastUptime = performance.now();
@@ -354,8 +355,15 @@ window.onload=function() {
     $(".panel-body").toggleClass("is-running", isRunning());
     renderControls();
     keepScreenAwake();
+    renderDrum(false);
     renderTimes();
     setText("#date-timestamp", "Date: " + (dropTime ? new moment(dropTime).format('MMM Do YYYY, h:mm:ss a') : EMPTY));
+  }
+
+  function renderDrum(instantly) {
+    if (drum) {
+      drum.show({ start: startTime, yellow: yellowTime, firstCrack: firstCrackTime, drop: dropTime }, instantly);
+    }
   }
 
   /* The screen stays on while a roast is running. Browsers offer this only over HTTPS,
@@ -936,6 +944,13 @@ window.onload=function() {
   // Only from here on, so a restored roast appears in place instead of replaying.
   $(".roast-band").width();
   $(".roast-band").addClass("is-live");
+
+  if (window.createBeanDrum) {
+    drum = window.createBeanDrum(document.getElementById("drum"), currentTime);
+    renderDrum(true);
+  } else {
+    $("#drum").prop("hidden", true);
+  }
 
   window.timerReady = true;
 }

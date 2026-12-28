@@ -94,6 +94,84 @@
   }
 }
 
+/* A window into the roaster, drawn by drum.js. */
+
+.drum {
+  position: relative;
+  height: clamp(112px, 17vh, 148px);
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: #29211c;
+}
+
+.drum[hidden] {
+  display: none;
+}
+
+.drum canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.drum-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e6dfd8;
+  touch-action: manipulation;
+}
+
+.drum-toggle[hidden] {
+  display: none;
+}
+
+.drum-toggle:hover {
+  color: #fff;
+}
+
+.drum-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+/* Dark behind the icon, so passing beans don't hide it. */
+.drum-toggle svg {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 4px;
+  background-color: #29211c;
+}
+
+.drum-toggle path {
+  fill: currentColor;
+}
+
+.drum-toggle .icon-play,
+.drum-toggle.is-paused .icon-pause {
+  display: none;
+}
+
+.drum-toggle.is-paused .icon-play {
+  display: inline;
+}
+
+/* On a short screen the buttons matter more. */
+@media (max-height: 599px) {
+  .drum {
+    display: none;
+  }
+}
+
 /* The roast to scale, with a bean at its leading edge. The bean's color follows the
    marks, and First Crack splits it. */
 
@@ -487,6 +565,10 @@ svg.bean {
 }
 
 @media (min-width: 768px) {
+  .drum {
+    height: 180px;
+  }
+
   .readout {
     justify-content: start;
     gap: 48px;
@@ -530,5 +612,25 @@ svg.bean {
   .roast-controls,
   .roast-export {
     grid-column: 1 / -1;
+  }
+}
+
+/* The drum stands beside the clock and development figures. */
+@media (min-width: 992px) and (min-height: 600px) {
+  /* Fixed, so new figures never resize the drum. */
+  .jumbotron.roast {
+    grid-template-columns: 432px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .readout {
+    grid-column: 1;
+  }
+
+  .drum {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    height: 100%;
+    min-height: 184px;
   }
 }

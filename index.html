@@ -7,6 +7,7 @@
   <script type="text/javascript" src="jquery-2.2.4.min.js"></script>
   <script type="text/javascript" src="bootstrap.min.js"></script>
   <script type="text/javascript" src="moment.min.js"></script>
+  <script type="text/javascript" src="drum.js"></script>
   <script type="text/javascript" src="timer.js"></script>
   <link rel="stylesheet" type="text/css" href="bootstrap.min.css">
   <link rel="stylesheet" type="text/css" href="timer.css">
@@ -48,6 +49,15 @@
           <dd id="readout-next">&ndash;</dd>
         </div>
       </dl>
+      <div class="drum" id="drum">
+        <canvas aria-hidden="true"></canvas>
+        <button type="button" class="drum-toggle" aria-label="Pause bean animation">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+            <path class="icon-pause" d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z"/>
+            <path class="icon-play" d="M4.5 2.5v11l8.5-5.5z"/>
+          </svg>
+        </button>
+      </div>
       <!-- Drawn from the same times as the figures below, so screen readers skip it. -->
       <div class="roast-band" aria-hidden="true">
         <svg class="bean" viewBox="0 0 32 22" width="32" height="22" focusable="false">

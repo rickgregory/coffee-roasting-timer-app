@@ -16,6 +16,8 @@ The band above the buttons shows the roast to scale: blue for drying, orange for
 
 The bean on the band turns yellow at Yellow, and brown and split at First Crack. The band is hidden on a phone held sideways, to leave room for the buttons.
 
+The bean drum turns while a roast is running. Its beans change color as you mark each stage, crack over the first 25 seconds after First Crack, and fall into the cooling tray at Drop. The colors follow your marks and the clock: nothing is measured. The button in its corner pauses the animation, and the browser remembers that. The beans also stay still if your device is set to reduce motion. The drum is hidden on short screens, such as a phone held sideways.
+
 On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 
 If the page is reloaded or closed during a roast, the roast resumes when you open it again in the same browser within 2 hours of starting. A finished roast also comes back, until you press Reset, so you can still add its weights.
