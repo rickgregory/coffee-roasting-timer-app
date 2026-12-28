@@ -1,8 +1,7 @@
 # coffee-roasting-timer-v4.0
 Coffee Roasting Timer v4.0 - "Easily time your roast and track your development time with standard targets."
 My thanks to the original developer coffeeroastingtimer.
-The app has some additions that I found necessary to my roasting. I hope people find them useful as well.
-
+The app has some additions from https://maski69.github.io/coffee-roasting-timer-v3.1/ and a myriad of layout and functionality fixes.
 ## During a roast
 
 Start begins the roast, and Drop ends it: the clock stops at the drop time and the first button becomes Reset.
