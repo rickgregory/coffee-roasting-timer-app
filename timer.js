@@ -45,6 +45,10 @@ window.onload=function() {
   var activeRoastStorageKey = "coffeeRoastingTimer.activeRoast.v1";
   var detailsStorageKey = "coffeeRoastingTimer.coffeeDetails.v2";
 
+  var details = document.getElementById("coffee-details");
+  var detailsFolded; // closed by the app for a roast, on a phone
+  var phone = window.matchMedia("(max-width: 767px)");
+
   var EMPTY = "\u2013"; // a figure with no value yet
 
   function isRunning() {
@@ -207,13 +211,15 @@ window.onload=function() {
     setSaveStatus(undone + " undone." + (dropTime ? "" : " The roast is still running."));
     if (undone == "Reset") {
       restoreBatchDetails();
-      document.getElementById("coffee-details").open = true;   // focus goes to a field inside
       button = "#roast-weight";
     }
     if (undone == "Reset" || undone == "Cancel") {
       clearedRoast = null;
     }
     roastChanged();
+    if (undone == "Reset") {
+      details.open = true; // focus goes to a field inside
+    }
 
     if (!undoableEvent()) {
       $(button).focus(); // the Undo button just went away
@@ -355,6 +361,7 @@ window.onload=function() {
       tick = setInterval(renderTimes, 100);
     }
     $(".panel-body").toggleClass("is-running", isRunning());
+    foldDetails();
     renderControls();
     keepScreenAwake();
     renderDrum(false);
@@ -632,8 +639,12 @@ window.onload=function() {
     exportHistoryCsv();
   });
 
-  // The section stays as it was left. Only a press is remembered, not Undo Reset opening it.
+  // The section stays as it was left. Only a press is remembered, not Undo Reset opening it,
+  // and not a press during a roast on a phone, where the app had closed it.
   $("#coffee-details summary").click(function() {
+    if (detailsFolded) {
+      return;
+    }
     try {
       localStorage.setItem(detailsStorageKey, this.parentNode.open ? "closed" : "open");
     } catch (error) {}
@@ -641,9 +652,45 @@ window.onload=function() {
 
   function restoreDetailsSection() {
     try {
-      document.getElementById("coffee-details").open = localStorage.getItem(detailsStorageKey) !== "closed";
+      details.open = localStorage.getItem(detailsStorageKey) !== "closed";
     } catch (error) {}
   }
+
+  /* On a phone the section is above the roast band, elsewhere beside or below the
+     stage times. It is moved in the page itself, so the Tab key follows what is seen. */
+  function placeDetails() {
+    var focused = document.activeElement;
+
+    if (phone.matches) {
+      $(".roast-band").before(details);
+    } else {
+      $(".phases").after(details);
+    }
+    if (details.contains(focused)) {
+      focused.focus(); // moving it drops the focus
+    }
+  }
+
+  // Closed from Start to Reset on a phone, so the buttons and times fit one screen.
+  function foldDetails() {
+    var fold = phone.matches && startTime != 0;
+
+    if (fold === detailsFolded) {
+      return;
+    }
+    detailsFolded = fold;
+    if (fold) {
+      details.open = false;
+    } else {
+      restoreDetailsSection();
+    }
+  }
+
+  // addListener, because older iPhones have no addEventListener here.
+  phone.addListener(function() {
+    placeDetails();
+    foldDetails();
+  });
 
   /* Weights */
 
@@ -958,7 +1005,7 @@ window.onload=function() {
     }
   });
 
-  restoreDetailsSection();
+  placeDetails();
   resumeActiveRoast();
   renderRoast();
   renderWeights(true);

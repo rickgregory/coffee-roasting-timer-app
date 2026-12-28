@@ -41,7 +41,7 @@ Marks you skip are left blank in the CSV, along with the times and percentages t
 
 When you click Export CSV, the app downloads one CSV with every waiting roast. Exported roasts are kept until the next roast is saved, so you can use Export again if the file was lost.
 
-The bean and weights are under Coffee Details. Press that heading to hide or show them; the browser remembers your choice. Undo Reset opens the section, so you can add a missing roast weight.
+The bean and weights are under Coffee Details. Press that heading to hide or show them; the browser remembers your choice. On a phone the section is above the timeline, and it closes at Start to make room; press the heading if you need it during a roast. Undo Reset opens the section, so you can add a missing roast weight.
 
 You can enter or change the bean and weights after the drop: they are added to the saved roast until you press Reset, which also clears the roast weight. To add a weight after that, press Undo Reset.
 

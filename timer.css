@@ -588,7 +588,13 @@ svg.bean {
   grid-column: 1 / -1;
 }
 
-/* Batch details, in a section that can be closed */
+/* Batch details, in a section that can be closed. On a phone, timer.js moves it
+   above the roast band, where Bootstrap's large jumbotron text would apply. */
+
+.roast .coffee-details {
+  font-size: 14px;
+  line-height: 1.43;
+}
 
 .coffee-details summary {
   display: flex;
@@ -655,13 +661,6 @@ svg.bean {
   flex-wrap: wrap;
   gap: 4px 24px;
   font-weight: bold;
-}
-
-/* On a phone the entry fields come first, except during a roast. */
-@media (max-width: 767px) {
-  .panel-body:not(.is-running) .coffee-details {
-    order: -1;
-  }
 }
 
 /* The clock, the buttons and the running stage times fit one phone screen together. */
