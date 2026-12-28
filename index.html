@@ -110,25 +110,33 @@
           </div>
         </div>
 
-        <form class="batch">
-          <div class="batch-bean">
-            <label for="bean">Bean:</label>
-            <input type="text" class="form-control" id="bean" maxlength="120" dir="auto" placeholder="e.g. Panama Gesha">
-          </div>
-          <div>
-            <label for="green-weight">Green Weight (g):</label>
-            <input type="number" inputmode="decimal" class="form-control" id="green-weight" min="0" step="any" placeholder="e.g. 226">
-          </div>
-          <div>
-            <label for="roast-weight">Roast Weight (g):</label>
-            <input type="number" inputmode="decimal" class="form-control" id="roast-weight" min="0" step="any" placeholder="e.g. 190">
-          </div>
-          <div class="batch-results">
-            <span id="weight-loss">Weight Loss: &ndash;</span>
-            <span id="date-timestamp">Date: &ndash;</span>
-            <span id="weight-note" role="status"></span>
-          </div>
-        </form>
+        <details class="coffee-details" id="coffee-details" open>
+          <summary>
+            Coffee Details
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M3 5.5l5 5 5-5"/>
+            </svg>
+          </summary>
+          <form class="batch">
+            <div class="batch-bean">
+              <label for="bean">Bean:</label>
+              <input type="text" class="form-control" id="bean" maxlength="120" dir="auto" placeholder="e.g. Panama Gesha">
+            </div>
+            <div>
+              <label for="green-weight">Green Weight (g):</label>
+              <input type="number" inputmode="decimal" class="form-control" id="green-weight" min="0" step="any" placeholder="e.g. 226">
+            </div>
+            <div>
+              <label for="roast-weight">Roast Weight (g):</label>
+              <input type="number" inputmode="decimal" class="form-control" id="roast-weight" min="0" step="any" placeholder="e.g. 190">
+            </div>
+            <div class="batch-results">
+              <span id="weight-loss">Weight Loss: &ndash;</span>
+              <span id="date-timestamp">Date: &ndash;</span>
+              <span id="weight-note" role="status"></span>
+            </div>
+          </form>
+        </details>
       </div>
     </div>
   </div>

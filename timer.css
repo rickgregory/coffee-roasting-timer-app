@@ -506,7 +506,40 @@ svg.bean {
   grid-column: 1 / -1;
 }
 
-/* Batch details */
+/* Batch details, in a section that can be closed */
+
+.coffee-details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.coffee-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.coffee-details summary:focus-visible {
+  outline: 3px solid #1a1a1a;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.coffee-details summary path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.coffee-details[open] summary svg {
+  transform: rotate(180deg);
+}
 
 .batch {
   display: grid;
@@ -544,7 +577,7 @@ svg.bean {
 
 /* On a phone the entry fields come first, except during a roast. */
 @media (max-width: 767px) {
-  .panel-body:not(.is-running) .batch {
+  .panel-body:not(.is-running) .coffee-details {
     order: -1;
   }
 }
@@ -598,6 +631,20 @@ svg.bean {
 
   .roast-controls .btn {
     min-height: 56px;
+  }
+
+  /* No empty line under Export. The buttons are above it, so a message never moves them. */
+  .jumbotron #save-status:empty {
+    position: absolute;
+  }
+
+  /* The 44px press area brings its own space. */
+  .coffee-details summary {
+    margin: -8px 0;
+  }
+
+  .coffee-details[open] summary {
+    margin-bottom: 0;
   }
 
   .panel-body {

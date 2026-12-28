@@ -43,6 +43,7 @@ window.onload=function() {
   var roastStorageKey = "coffeeRoastingTimer.pendingExport.v2";
   var legacyRoastStorageKey = "coffeeRoastingTimer.history.v1";
   var activeRoastStorageKey = "coffeeRoastingTimer.activeRoast.v1";
+  var detailsStorageKey = "coffeeRoastingTimer.coffeeDetails.v1";
 
   var EMPTY = "\u2013"; // a figure with no value yet
 
@@ -113,7 +114,7 @@ window.onload=function() {
       setSaveStatus("Not saved: the roast was under 1 minute.");
     } else if (saveRoastRecord()) {
       setSaveStatus("Batch saved for export at " + new moment(dropTime).format('h:mm:ss a') + "." +
-        ($("#roast-weight").val() === "" ? " Add the roast weight below." : ""));
+        ($("#roast-weight").val() === "" ? " Add the roast weight in Coffee Details." : ""));
     } else {
       setSaveStatus(STORAGE_FAILED, true);
     }
@@ -206,6 +207,7 @@ window.onload=function() {
     setSaveStatus(undone + " undone." + (dropTime ? "" : " The roast is still running."));
     if (undone == "Reset") {
       restoreBatchDetails();
+      document.getElementById("coffee-details").open = true;   // focus goes to a field inside
       button = "#roast-weight";
     }
     if (undone == "Reset" || undone == "Cancel") {
@@ -626,6 +628,19 @@ window.onload=function() {
     exportHistoryCsv();
   });
 
+  // The section stays as it was left. Only a press is remembered, not Undo Reset opening it.
+  $("#coffee-details summary").click(function() {
+    try {
+      localStorage.setItem(detailsStorageKey, this.parentNode.open ? "closed" : "open");
+    } catch (error) {}
+  });
+
+  function restoreDetailsSection() {
+    try {
+      document.getElementById("coffee-details").open = localStorage.getItem(detailsStorageKey) !== "closed";
+    } catch (error) {}
+  }
+
   /* Weights */
 
   // Impossible weights come back blank, so they are never saved.
@@ -939,6 +954,7 @@ window.onload=function() {
     }
   });
 
+  restoreDetailsSection();
   resumeActiveRoast();
   renderRoast();
   renderWeights(true);
