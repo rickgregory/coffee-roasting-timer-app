@@ -2,6 +2,22 @@
 
 .app-title {
   margin: 16px 0;
+  font-size: 24px;
+}
+
+/* Dark enough to show on every button color and on white. */
+.btn:focus-visible,
+.app-title a:focus-visible,
+.batch .form-control:focus {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 2px;
+}
+
+.batch .form-control:focus {
+  border-color: #1a1a1a;
+  outline-width: 2px;
+  outline-offset: 0;
+  box-shadow: none;
 }
 
 /* Roast: the clock leads, then the controls in the order they are pressed. */
@@ -13,9 +29,9 @@
   margin-bottom: 16px;
 }
 
-.jumbotron.roast h1 {
-  margin: 0;
+#timer {
   font-size: 96px;
+  font-weight: 500;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -95,8 +111,7 @@
   visibility: hidden;
 }
 
-.roast-export .btn,
-.batch .btn {
+.roast-export .btn {
   min-height: 44px;
 }
 
@@ -200,11 +215,20 @@
 
 /* Readouts, grouped by roast phase, each in its button's color: light blue for
    drying, orange for Maillard, green for development. Only Development % changes
-   color, as a warning (orange above 15%, red above 20%). One per line, so a new value never wraps
-   and shifts the page mid-roast. */
+   color: orange past the first listed target, red past the last. One per line, so
+   a new value never wraps and shifts the page mid-roast. */
 
 .panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
   padding: 16px;
+}
+
+/* Bootstrap's clearfix would count as grid rows. */
+.panel-body::before,
+.panel-body::after {
+  content: none;
 }
 
 .phases {
@@ -251,12 +275,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: end;
-  margin-top: 32px;
 }
 
 .batch-bean,
-.batch-results,
-.batch .btn {
+.batch-results {
   grid-column: 1 / -1;
 }
 
@@ -279,6 +301,13 @@
   flex-wrap: wrap;
   gap: 4px 24px;
   font-weight: bold;
+}
+
+/* On a phone the entry fields come first, except during a roast. */
+@media (max-width: 767px) {
+  .panel-body:not(.is-running) .batch {
+    order: -1;
+  }
 }
 
 /* Export and the longest Undo label share a row on the smallest phones. */
@@ -317,11 +346,10 @@
   }
 
   .batch {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .batch-bean,
-  .batch .btn {
+  .batch-bean {
     grid-column: auto;
   }
 }

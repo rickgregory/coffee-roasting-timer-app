@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,12 +15,12 @@
 
 <body>
   <div class="container">
-    <h3 class="app-title">
+    <h1 class="app-title">
       <a href="./"><span class="label label-primary">Coffee Roasting Timer v3.1</span></a>
-    </h3>
+    </h1>
 
     <div class="jumbotron roast">
-      <h1 id="timer">00:00</h1>
+      <div id="timer" role="timer" aria-label="Roast time">00:00</div>
       <dl class="readout">
         <div>
           <dt>Development</dt>
@@ -37,12 +37,12 @@
       </dl>
       <div class="roast-controls">
         <button type="button" class="btn btn-primary" id="start-button">Start</button>
-        <button type="button" class="btn btn-warning is-waiting" id="yellow-button" aria-disabled="true">Yellow / Maillard</button>
-        <button type="button" class="btn btn-success is-waiting" id="first-crack-button" aria-disabled="true">First Crack</button>
-        <button type="button" class="btn btn-danger is-waiting" id="drop-button" aria-disabled="true">Drop</button>
+        <button type="button" class="btn btn-warning is-waiting" id="yellow-button" title="Shortcut: Y" aria-keyshortcuts="Y" aria-disabled="true">Yellow / Maillard</button>
+        <button type="button" class="btn btn-success is-waiting" id="first-crack-button" title="Shortcut: F" aria-keyshortcuts="F" aria-disabled="true">First Crack</button>
+        <button type="button" class="btn btn-danger is-waiting" id="drop-button" title="Shortcut: D" aria-keyshortcuts="D" aria-disabled="true">Drop</button>
       </div>
       <div class="roast-export">
-        <button type="button" class="btn btn-export" id="export-button">Export CSV</button>
+        <button type="button" class="btn btn-default" id="export-button">Export CSV</button>
         <p id="save-status" class="text-success" role="status"></p>
         <button type="button" class="btn btn-default is-idle" id="undo-button">Undo</button>
       </div>
@@ -81,14 +81,13 @@
             <input type="text" class="form-control" id="bean" placeholder="e.g. Panama Gesha">
           </div>
           <div>
-            <label for="green-weight">Green Weight:</label>
+            <label for="green-weight">Green Weight (g):</label>
             <input type="number" class="form-control" id="green-weight" min="0" step="any" placeholder="e.g. 226">
           </div>
           <div>
-            <label for="roast-weight">Roast Weight:</label>
+            <label for="roast-weight">Roast Weight (g):</label>
             <input type="number" class="form-control" id="roast-weight" min="0" step="any" placeholder="e.g. 190">
           </div>
-          <button type="button" class="btn btn-primary" id="calc-button">Weight Loss</button>
           <div class="batch-results">
             <span id="weight-loss">Weight Loss: &ndash;</span>
             <span id="date-timestamp">Date: </span>

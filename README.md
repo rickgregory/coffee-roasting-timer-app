@@ -9,15 +9,17 @@ Start begins the roast, and Drop ends it: the clock stops at the drop time and t
 Yellow and First Crack lock once marked, so a second press does not move them.
 Undo reverses the latest mark. A drop can be undone for 30 seconds, and the clock carries on as if it had not stopped.
 Cancel roast stops without saving. Cancel and Reset can both be undone until you press Start again.
-After First Crack, the development percentage, development time and next target time are shown beside or below the clock.
+After First Crack, the development percentage, development time and next target time are shown beside or below the clock. The Development % label turns orange above 15% and red above 25%, the first and last listed targets.
+On a keyboard, press Y for Yellow, F for First Crack and D for Drop. The keys do nothing while you are typing in a field.
 If the page is reloaded or closed during a roast, the roast resumes when you open it again in the same browser within 2 hours of starting. A finished roast also comes back, until you press Reset, so you can still add its weights.
 
 ## CSV export behavior
 
 Each completed roast is saved in the browser until you export it. The Export CSV button shows how many are waiting. Roasts under 1 minute are not saved.
+Times in the CSV are written as minutes:seconds, such as 4:30, and percentages have one decimal.
 Marks you skip are left blank in the CSV, along with the times and percentages that depend on them.
 When you click Export CSV, the app downloads one CSV with every waiting roast. Exported roasts are kept until the next roast is saved, so you can use Export again if the file was lost.
 You can enter or change the bean and weights after the drop: they are added to the saved roast until you press Reset, which also clears the roast weight. To add a weight after that, press Undo Reset.
 If you change a roast after exporting it, it waits for export again.
-Weights must be above 0, and the roast weight cannot be more than the green weight. Otherwise the weights are left blank in the CSV.
+Weights are in grams. The weight loss is calculated as you type. Weights must be above 0, and the roast weight cannot be more than the green weight. Otherwise the weights are left blank in the CSV.
 If browser storage is full or blocked, the app says so. Export before you leave the page, or the roast is lost.
