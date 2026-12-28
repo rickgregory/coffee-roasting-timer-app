@@ -295,35 +295,11 @@ svg.bean {
 
 .roast-controls .btn {
   min-height: 64px;
-  padding: 8px;
+  padding: 6px 8px 10px; /* centers the text on the key's face, above its front edge */
   font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
   white-space: normal;
-}
-
-/* A marked or missed step: shows its time and no longer responds, so it sits flat
-   while the live buttons stand out. */
-.roast-controls .btn.is-locked,
-.roast-controls .btn.is-locked:hover,
-.roast-controls .btn.is-locked:active {
-  border-color: #b5b5b5;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-  color: #1a1a1a;
-  cursor: default;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Nothing to mark until Start. */
-.roast-controls .btn.is-waiting,
-.roast-controls .btn.is-waiting:hover,
-.roast-controls .btn.is-waiting:active {
-  border-color: #b5b5b5;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-  color: #595959;
-  cursor: default;
 }
 
 .roast-export {
@@ -448,6 +424,114 @@ svg.bean {
   background-color: #000;
   border-color: #000;
   color: #fff;
+}
+
+/* The buttons are keys on the roaster's panel: raised while they can be pressed,
+   and held down once their step is marked. The shading is laid over each button's
+   own color, so timer.js can swap color classes freely. */
+
+.roast .btn {
+  border-radius: 8px;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.04));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(43, 28, 18, 0.35);
+}
+
+.roast .btn:active {
+  background-image: none;
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  transform: translateY(2px);
+}
+
+/* The browser's own ring after a click; keyboard focus keeps its outline above. */
+.roast .btn:focus:not(:focus-visible) {
+  outline: 0;
+}
+
+.roast .btn-warning {
+  border-color: #a8701c;
+}
+
+.roast .btn-success {
+  border-color: #3a853a;
+}
+
+.roast-export .btn {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+/* Nothing to mark until Start: the color is there, but unlit and level with the panel. */
+.roast .btn.is-waiting,
+.roast .btn.is-waiting:hover,
+.roast .btn.is-waiting:active {
+  background-image: none;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.08);
+  color: #4a4a4a;
+  cursor: default;
+  transform: none;
+}
+
+.roast .btn-warning.is-waiting {
+  border-color: #cfb58c;
+  background-color: #f5e4c8;
+}
+
+.roast .btn-success.is-waiting {
+  border-color: #9dbf9b;
+  background-color: #d6e8d4;
+}
+
+.roast .btn-danger.is-waiting {
+  border-color: #cfa19e;
+  background-color: #f0d6d3;
+}
+
+/* A marked step: the key stays down and shows its time. */
+.roast .btn.is-locked,
+.roast .btn.is-locked:hover,
+.roast .btn.is-locked:active {
+  background-image: none;
+  box-shadow: inset 0 3px 5px rgba(43, 28, 18, 0.35);
+  color: #1a1a1a;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+  transform: none;
+}
+
+.roast .btn-warning.is-locked {
+  border-color: #b08a50;
+  background-color: #efcf9c;
+}
+
+.roast .btn-success.is-locked {
+  border-color: #719b6f;
+  background-color: #b4d7b1;
+}
+
+.roast .btn-danger.is-locked {
+  border-color: #b27a76;
+  background-color: #e5b9b5;
+}
+
+/* A skipped step was never pressed, so its key is only switched off. */
+.roast .btn.is-missed,
+.roast .btn.is-missed:hover,
+.roast .btn.is-missed:active {
+  border-color: #b5b5b5;
+  background-color: transparent;
+  box-shadow: none;
+  color: #4a4a4a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .roast .btn {
+    transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 /* Readouts, grouped by roast phase, each in its button's color: light blue for
@@ -629,8 +713,12 @@ svg.bean {
     font-size: 30px;
   }
 
+  /* Two lines fit in the 56px, so a longer label never moves the buttons. */
   .roast-controls .btn {
     min-height: 56px;
+    padding-top: 4px;
+    padding-bottom: 8px;
+    line-height: 1.1;
   }
 
   /* No empty line under Export. The buttons are above it, so a message never moves them. */

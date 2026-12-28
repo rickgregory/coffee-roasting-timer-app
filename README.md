@@ -12,6 +12,8 @@ Cancel roast stops without saving. Cancel and Reset can both be undone until you
 
 After First Crack, the development percentage, development time and next target time are shown beside or below the clock. The Development % label turns orange above 15% and red above 25%, the first and last listed targets.
 
+The buttons work like keys on a panel. Before Start, the stage buttons are pale. During a roast, the ones you can press are raised and in full color. A marked step stays pressed in and shows its time, and a skipped one turns gray.
+
 On a phone, the clock, the buttons and the drying and Maillard times are on one screen during a roast. To make room, the panel below the buttons leaves out what is already shown above it: the Yellow and First Crack times are on their buttons, and the development time and percentage are under the clock, where the percentage takes on the orange or red. All of the labels come back after Drop.
 
 The band above the buttons shows the roast to scale: blue for drying, orange for Maillard and green for development. After First Crack, its marks are the listed drop times. After Drop it fills the full width, so the colors match the percentages. Drying is gray if Yellow was not marked before First Crack or Drop.

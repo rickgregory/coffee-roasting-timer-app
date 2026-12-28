@@ -430,6 +430,7 @@ window.onload=function() {
 
     $(button).text(label)
       .toggleClass("is-locked", !!(time || missed))
+      .toggleClass("is-missed", !!(missed && !time))
       .toggleClass("is-waiting", !startTime)
       .attr("aria-disabled", time || missed || !startTime ? "true" : null);
   }
@@ -573,6 +574,9 @@ window.onload=function() {
   }
 
   /* Controls */
+
+  // iPhones only show a button being pressed if the page listens for touches.
+  document.addEventListener("touchstart", function() {}, { passive: true });
 
   $("#start-button").click(function() {
     if (performance.now() < startButtonReadyAt) {
