@@ -49,8 +49,76 @@
   min-width: 0;
   margin: 0;
   font-size: 16px;
+  font-weight: 400;
   line-height: 1.25;
+  color: #2f6031;
   overflow-wrap: anywhere;
+}
+
+/* Bootstrap's colors, adjusted so text reads from across the roaster (4.5:1 or
+   better): white on the blue and red, dark on the orange, green and light blue.
+   Keep this order: timer.js stacks these classes and the last one wins. */
+
+.label-primary,
+.btn-primary {
+  background-color: #2f6fa7;
+  border-color: #285e8e;
+  color: #fff;
+}
+
+.label-success {
+  background-color: #5cb85c;
+  color: #1a1a1a;
+}
+
+.btn-success,
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active {
+  color: #1a1a1a;
+}
+
+.label-info {
+  background-color: #5bc0de;
+  color: #1a1a1a;
+}
+
+.label-warning {
+  background-color: #f0ad4e;
+  color: #1a1a1a;
+}
+
+.btn-warning,
+.btn-warning:hover,
+.btn-warning:focus,
+.btn-warning:active {
+  color: #1a1a1a;
+}
+
+.label-danger,
+.btn-danger {
+  background-color: #c12e2a;
+  border-color: #a52521;
+  color: #fff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+  background-color: #285e8e;
+  border-color: #204d74;
+}
+
+.btn-danger:hover,
+.btn-danger:focus,
+.btn-danger:active {
+  background-color: #a52521;
+  border-color: #8b1f1b;
+}
+
+.form-control::placeholder {
+  color: #6b6b6b;
+  opacity: 1;
 }
 
 .btn-export {

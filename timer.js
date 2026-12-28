@@ -139,6 +139,8 @@ window.onload=function() {
       $("#mid").text("22.5%: ");
       $("#high").text("25.0%: ");
       $("#weight-loss").text("Weight Loss: ");
+      // Belongs to the finished batch: left in place, it would be saved with the next one.
+      $("#roast-weight").val("");
       $("#date-timestamp").text("Date: ");
       setSaveStatus("");
     } else {
@@ -226,6 +228,9 @@ window.onload=function() {
     $("#date-timestamp").text("Date: " + new moment().format('MMM Do YYYY, h:mm:ss a'));
   });
 
+  // Beans are weighed after the drop, so entries made then belong to the saved batch.
+  $("#bean, #green-weight, #roast-weight").on("input", updateSavedBatch);
+
   $("#export-button").click(function() {
     exportHistoryCsv();
   });
@@ -285,19 +290,9 @@ window.onload=function() {
     var maillardEndTime = firstCrackTime || dropTime;
     var maillardSeconds = yellowTime ? (maillardEndTime - yellowTime) / 1000 : null;
     var developmentSeconds = firstCrackTime ? (dropTime - firstCrackTime) / 1000 : null;
-    var bean = $("#bean").val() || "";
-    var greenWeight = $("#green-weight").val() || "";
-    var roastWeight = $("#roast-weight").val() || "";
-    var weightLoss = "";
-
-    if (greenWeight !== "" && roastWeight !== "") {
-      weightLoss = calcWeightLoss(greenWeight, roastWeight);
-      $("#weight-loss").text("Weight Loss: " + weightLoss + "%");
-    }
 
     var record = {
-      date: new moment(dropTime).format('YYYY-MM-DD HH:mm:ss'),
-      bean: bean,
+      date: roastRecordDate(),
       totalTime: formatTime(totalSeconds),
       yellowTime: yellowTime ? timeToString(yellowTime - start) : "",
       firstCrackTime: firstCrackTime ? timeToString(firstCrackTime - start) : "",
@@ -307,14 +302,48 @@ window.onload=function() {
       maillardTime: maillardSeconds == null ? "" : formatTime(maillardSeconds),
       maillardPercent: maillardSeconds == null || totalSeconds <= 0 ? "" : (maillardSeconds / totalSeconds * 100).toFixed(1),
       developmentTime: developmentSeconds == null ? "" : formatTime(developmentSeconds),
-      developmentPercent: developmentSeconds == null || totalSeconds <= 0 ? "" : (developmentSeconds / totalSeconds * 100).toFixed(2),
-      greenWeight: greenWeight,
-      roastWeight: roastWeight,
-      weightLossPercent: weightLoss
+      developmentPercent: developmentSeconds == null || totalSeconds <= 0 ? "" : (developmentSeconds / totalSeconds * 100).toFixed(2)
     };
 
+    storeRoastRecord(addBatchDetails(record));
+  }
+
+  function roastRecordDate() {
+    return new moment(dropTime).format('YYYY-MM-DD HH:mm:ss');
+  }
+
+  function addBatchDetails(record) {
+    var greenWeight = $("#green-weight").val() || "";
+    var roastWeight = $("#roast-weight").val() || "";
+    var weightLoss = "";
+
+    if (greenWeight !== "" && roastWeight !== "") {
+      weightLoss = calcWeightLoss(greenWeight, roastWeight);
+      $("#weight-loss").text("Weight Loss: " + weightLoss + "%");
+    }
+
+    record.bean = $("#bean").val() || "";
+    record.greenWeight = greenWeight;
+    record.roastWeight = roastWeight;
+    record.weightLossPercent = weightLoss;
+
+    return record;
+  }
+
+  function storeRoastRecord(record) {
     localStorage.removeItem(legacyRoastStorageKey);
     localStorage.setItem(roastStorageKey, JSON.stringify([record]));
+  }
+
+  function updateSavedBatch() {
+    var record = getRoastHistory()[0];
+
+    // Only the roast on screen: not one already exported, or saved from another tab.
+    if (!dropTime || !record || record.date !== roastRecordDate()) {
+      return;
+    }
+
+    storeRoastRecord(addBatchDetails(record));
   }
 
   function getRoastHistory() {
